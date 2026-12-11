@@ -55,6 +55,12 @@ export const listingsApi = {
 };
 
 export const buyerApi = {
+  async myFavorites(userId) {
+    const { data, error } = await requireSupabase().from("favorites")
+      .select("listing_id").eq("user_id", userId);
+    if (error) throw error;
+    return (data || []).map(x => x.listing_id);
+  },
   async addFavorite(userId, listingId) {
     const { error } = await requireSupabase().from("favorites")
       .upsert({ user_id: userId, listing_id: listingId });
