@@ -151,7 +151,7 @@ create policy "categories visible" on public.categories for select using(is_acti
 create policy "categories admin" on public.categories for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "listings visible" on public.listings for select using(status='active' or seller_id=auth.uid() or public.is_admin());
 create policy "seller create pending listing" on public.listings for insert to authenticated with check(seller_id=auth.uid() and status in ('draft','pending'));
-create policy "seller update listing admin" on public.listings for update to authenticated using(seller_id=auth.uid() or public.is_admin()) with check((seller_id=auth.uid() and status in ('draft','pending','active','sold')) or public.is_admin());
+create policy "seller update listing admin" on public.listings for update to authenticated using(seller_id=auth.uid() or public.is_admin()) with check((seller_id=auth.uid() and status in ('draft','pending','sold')) or public.is_admin());
 create policy "seller delete listing admin" on public.listings for delete to authenticated using(seller_id=auth.uid() or public.is_admin());
 create policy "listing images visible" on public.listing_images for select using(exists(select 1 from public.listings l where l.id=listing_id and (l.status='active' or l.seller_id=auth.uid() or public.is_admin())));
 create policy "listing image owner manage" on public.listing_images for all to authenticated using(public.is_listing_seller(listing_id) or public.is_admin()) with check(public.is_listing_seller(listing_id) or public.is_admin());
@@ -191,3 +191,45 @@ insert into public.advertising_packages(id,name,price_ugx,duration_hours,descrip
 ('weekly-7d','Weekly Promotion',20000,168,'Promote an advert for 7 days'),
 ('monthly-30d','Monthly Promotion',50000,720,'Promote an advert for 30 days')
 on conflict(id) do nothing;
+
+
+-- Create buyer profile and baseline buyer role automatically at registration.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+begin
+  insert into public.profiles(id, full_name, phone)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name',''),
+    nullif(new.raw_user_meta_data->>'phone','')
+  ) on conflict (id) do nothing;
+  insert into public.user_roles(user_id, role)
+  values (new.id, 'buyer') on conflict do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+-- Public read access for moderated listing images; uploads and changes remain seller-folder restricted.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
+values ('listing-images', 'listing-images', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+create policy "seller upload own listing images" on storage.objects
+for insert to authenticated
+with check (bucket_id = 'listing-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "seller update own listing images" on storage.objects
+for update to authenticated
+using (bucket_id = 'listing-images' and (storage.foldername(name))[1] = auth.uid()::text)
+with check (bucket_id = 'listing-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "seller delete own listing images" on storage.objects
+for delete to authenticated
+using (bucket_id = 'listing-images' and (storage.foldername(name))[1] = auth.uid()::text);
