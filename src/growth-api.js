@@ -13,7 +13,7 @@ export const growthApi = {
     if (!user) throw new Error("Sign in to open Seller Centre.");
     const [profile, listings, questions, subscriptions, adverts, payments, follows] = await Promise.all([
       db().from("seller_profiles").select("*").eq("user_id", user.id).maybeSingle(),
-      db().from("listings").select("id,title,price_ugx,status,is_promoted,view_count,created_at,video_url").eq("seller_id", user.id).order("created_at", { ascending: false }),
+      db().from("listings").select("id,title,price_ugx,status,is_promoted,view_count,created_at,video_url,stock_quantity").eq("seller_id", user.id).order("created_at", { ascending: false }),
       db().from("product_questions").select("id,question,created_at,listing_id,listings!inner(title,seller_id),product_answers(answer)").eq("listings.seller_id", user.id).order("created_at", { ascending: false }).limit(30),
       db().from("seller_subscriptions").select("id,status,starts_at,expires_at,created_at,seller_subscription_plans(name,price_ugx)").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(10),
       db().from("advertisement_purchases").select("id,listing_id,package_id,payment_status,starts_at,expires_at,created_at").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(20),
@@ -103,10 +103,12 @@ export const growthApi = {
     return profiles.data || [];
   },
 
-  async getTrending(limit = 12) {
-    const { data, error } = await db().from("listings")
+  async getTrending(limit = 12, city = "All Uganda") {
+    let query = db().from("listings")
       .select("id,seller_id,title,price_ugx,city,area,is_promoted,view_count,video_url,listing_images(storage_path,alt_text,sort_order)")
-      .eq("status", "active").order("view_count", { ascending: false }).order("created_at", { ascending: false }).limit(limit);
+      .eq("status", "active");
+    if (city && city !== "All Uganda") query = query.ilike("city", city);
+    const { data, error } = await query.order("view_count", { ascending: false }).order("created_at", { ascending: false }).limit(limit);
     if (error) throw error;
     const rows = data || [];
     const sellerIds = [...new Set(rows.map(x => x.seller_id))];
@@ -188,6 +190,12 @@ export const growthApi = {
       status, resolution_notes: String(notes).trim() || null,
       reviewed_by: user.id, reviewed_at: new Date().toISOString()
     }).eq("id", id);
+    if (error) throw error;
+  },
+  async updateInventory(id, quantity) {
+    const value = Number(quantity);
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error("Enter a whole-number stock quantity of zero or more.");
+    const { error } = await db().from("listings").update({ stock_quantity: value }).eq("id", id);
     if (error) throw error;
   },
   async moderateListing(id, status) {
