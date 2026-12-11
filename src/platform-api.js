@@ -51,40 +51,41 @@ export const platformApi = {
     if (error) throw error;
     return data || [];
   },
-  async requestSubscription(planId) {
+  async startPlatformCheckout(payload) {
     const db = requireSupabase();
-    const { data: userData, error: userError } = await db.auth.getUser();
-    if (userError) throw userError;
-    if (!userData.user) throw new Error("Sign in to continue.");
-    const { data: plan, error: planError } = await db.from("seller_subscription_plans")
-      .select("id,price_ugx").eq("id", planId).eq("is_active", true).single();
-    if (planError) throw planError;
-    const { data: sub, error } = await db.from("seller_subscriptions")
-      .insert({ seller_id: userData.user.id, plan_id: plan.id, status: "pending" }).select().single();
+    const { data, error } = await db.auth.getSession();
     if (error) throw error;
-    const { data: payment, error: paymentError } = await db.from("platform_payment_records")
-      .insert({ payer_id: userData.user.id, purpose: "subscription", subscription_id: sub.id, amount_ugx: plan.price_ugx, provider: "manual", status: "pending" })
-      .select().single();
-    if (paymentError) throw paymentError;
-    return { subscription: sub, payment };
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Sign in to continue.");
+    const response = await fetch("/api/payments/create", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.checkoutUrl) throw new Error(result.error || "Could not start Flutterwave checkout.");
+    return result;
+  },
+  async requestSubscription(planId) {
+    return this.startPlatformCheckout({ purpose: "subscription", planId });
   },
   async requestAdvertising(listingId, packageId) {
+    return this.startPlatformCheckout({ purpose: "advertising", listingId, packageId });
+  },
+  async verifyFlutterwave(txRef, transactionId) {
     const db = requireSupabase();
-    const { data: userData, error: userError } = await db.auth.getUser();
-    if (userError) throw userError;
-    if (!userData.user) throw new Error("Sign in to continue.");
-    const { data: pack, error: packError } = await db.from("advertising_packages")
-      .select("id,price_ugx").eq("id", packageId).eq("is_active", true).single();
-    if (packError) throw packError;
-    const { data: purchase, error } = await db.from("advertisement_purchases")
-      .insert({ buyer_id: userData.user.id, seller_id: userData.user.id, listing_id: listingId, package_id: packageId, payment_status: "pending" })
-      .select().single();
+    const { data, error } = await db.auth.getSession();
     if (error) throw error;
-    const { data: payment, error: paymentError } = await db.from("platform_payment_records")
-      .insert({ payer_id: userData.user.id, purpose: "advertising", advertisement_purchase_id: purchase.id, amount_ugx: pack.price_ugx, provider: "manual", status: "pending" })
-      .select().single();
-    if (paymentError) throw paymentError;
-    return { purchase, payment };
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Sign in again to confirm your payment.");
+    const response = await fetch("/api/payments/verify", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ txRef, transactionId })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || "Payment confirmation is pending.");
+    return result;
   },
   async adminData() {
     const db = requireSupabase();
