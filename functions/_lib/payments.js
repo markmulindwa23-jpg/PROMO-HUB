@@ -59,7 +59,7 @@ export async function verifyAndActivate(env, transactionId, expectedRef = "") {
       authorization: "Bearer " + envValue(env, "SUPABASE_SERVICE_ROLE_KEY"),
       "content-type": "application/json"
     },
-    body: JSON.stringify({ payment_uuid: payment.id, reference_text: String(tx.flw_ref || reference) })
+    body: JSON.stringify({ payment_uuid: payment.id, reference_text: reference })
   });
   if (!rpc.ok) {
     const detail = await rpc.text();
