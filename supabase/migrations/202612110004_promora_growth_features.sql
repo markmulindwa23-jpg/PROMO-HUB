@@ -70,7 +70,10 @@ create policy "seller follows read own" on public.seller_follows
 for select to authenticated using (follower_id = auth.uid() or seller_id = auth.uid() or public.is_admin());
 drop policy if exists "buyer follow seller" on public.seller_follows;
 create policy "buyer follow seller" on public.seller_follows
-for insert to authenticated with check (follower_id = auth.uid() and seller_id <> auth.uid());
+for insert to authenticated with check (
+  follower_id = auth.uid() and seller_id <> auth.uid()
+  and exists (select 1 from public.seller_profiles sp where sp.user_id = seller_id and sp.verification_status = 'verified')
+);
 drop policy if exists "buyer unfollow seller" on public.seller_follows;
 create policy "buyer unfollow seller" on public.seller_follows
 for delete to authenticated using (follower_id = auth.uid() or public.is_admin());
