@@ -54,5 +54,17 @@ jobs:
           if found:
               raise SystemExit('Unexpected product-cart UI/state found: ' + ', '.join(found))
           print('Direct-contact marketplace check passed.')
+          if 'async function openPostAdModal()' not in html or 'Sign in or create a PROMORA account before posting' not in html:
+              raise SystemExit('Advert form must require sign-in before opening.')
+          migration = Path('supabase/migrations/202612110005_require_login_to_post.sql').read_text(encoding='utf-8')
+          for statement in (
+              'revoke insert, update, delete on table public.listings from anon',
+              'revoke insert, update, delete on table public.seller_profiles from anon',
+              'revoke insert, update, delete on table public.listing_images from anon',
+              'for insert\\nto authenticated'
+          ):
+              if statement not in migration:
+                  raise SystemExit('Missing authenticated-posting database protection: ' + statement)
+          print('Sign-in-to-post UI and database checks passed.')
           PY
           node --check /tmp/promora-inline.js
