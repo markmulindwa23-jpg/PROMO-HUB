@@ -7,7 +7,29 @@ export const platformApi = {
     if (error) throw error;
     return data || [];
   },
-  async myListings() {\n    const db = requireSupabase();\n    const { data: userData, error: userError } = await db.auth.getUser();\n    if (userError) throw userError;\n    if (!userData.user) return [];\n    const { data, error } = await db.from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").eq("seller_id", userData.user.id).order("created_at", { ascending: false });\n    if (error) throw error;\n    return data || [];\n  },\n  async mySubscriptions() {
+  async myListings() {\n    const db = requireSupabase();\n    const { data: userData, error: userError } = await db.auth.getUser();\n    if (userError) throw userError;\n    if (!userData.user) return [];\n    const { data, error } = await db.from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").eq("seller_id", userData.user.id).order("created_at", { ascending: false });\n    if (error) throw error;\n    return data || [];\n  },\n  async sellerQuestions() {
+    const db = requireSupabase();
+    const { data: userData, error: userError } = await db.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) return [];
+    const { data, error } = await db.from("product_questions")
+      .select("id,question,created_at,listing_id,listings!inner(title,seller_id),product_answers(answer)")
+      .eq("listings.seller_id", userData.user.id)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+  async answerQuestion(questionId, answer) {
+    const db = requireSupabase();
+    const { data: userData, error: userError } = await db.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Sign in to answer questions.");
+    const { error } = await db.from("product_answers").insert({
+      question_id: questionId, responder_id: userData.user.id, answer
+    });
+    if (error) throw error;
+  },
+  async mySubscriptions() {
     const { data, error } = await requireSupabase().from("seller_subscriptions")
       .select("*, seller_subscription_plans(name,price_ugx,duration_days)")
       .order("created_at", { ascending: false });
