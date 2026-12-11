@@ -20,15 +20,16 @@ jobs:
           while IFS= read -r file; do
             echo "Checking $file"
             node --input-type=module --check < "$file"
-          while IFS= read -r file; do
-            echo "Checking $file"
-            node --check "$file"
-          done < <(printf '%s\\n' features.js)
-      - name: Check inline storefront JavaScript
+          done < <(find src functions -type f -name '*.js' | sort)
+          echo "Checking features.js"
+          node --check features.js
+      - name: Check inline storefront JavaScript and direct-contact rule
         shell: bash
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
+          from pathlib import Path
+
           class InlineScripts(HTMLParser):
               def __init__(self):
                   super().__init__()
@@ -43,19 +44,15 @@ jobs:
               def handle_endtag(self, tag):
                   if tag.lower() == 'script':
                       self.capture = False
-          parser = InlineScripts()
-          with open('index.html', encoding='utf-8') as source:
-              parser.feed(source.read())
-          with open('/tmp/promora-inline.js', 'w', encoding='utf-8') as output:
-              output.write('\\n'.join(parser.parts))
-          PY
-          node --check /tmp/promora-inline.js
-          python - <<'PY'
-          from pathlib import Path
+
           html = Path('index.html').read_text(encoding='utf-8')
+          parser = InlineScripts()
+          parser.feed(html)
+          Path('/tmp/promora-inline.js').write_text('\\n'.join(parser.parts), encoding='utf-8')
           forbidden = ('cart-badge-count', 'cart: []', 'Cart / Saved')
           found = [item for item in forbidden if item in html]
           if found:
               raise SystemExit('Unexpected product-cart UI/state found: ' + ', '.join(found))
           print('Direct-contact marketplace check passed.')
           PY
+          node --check /tmp/promora-inline.js
