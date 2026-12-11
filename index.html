@@ -79,6 +79,16 @@
       scrollbar-width: none;
     }
 
+    /* Mobile storefront refinements */
+    @media (max-width: 640px) {
+      #top-utility-bar .max-w-\\[1380px\\] { min-height: 34px; }
+      header > div { row-gap: 10px; }
+      #header-search-input { min-width: 0; font-size: 12px; }
+      #header-search-input::placeholder { font-size: 11px; }
+      header button { touch-action: manipulation; }
+      #cart-badge-count, #fav-count-pill { line-height: 16px; }
+    }
+
     .product-card {
       border-radius: var(--card-radius);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -554,7 +564,6 @@
         <span>Uganda's Online Marketplace &amp; Advertising Platform (UGX)</span>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <button type="button" onclick="openAdminStudio('overview')" class="font-semibold text-[#143278] hover:underline cursor-pointer">Admin Dashboard</button>
         <button type="button" onclick="openPostAdModal()" class="hover:text-[#143278] font-medium cursor-pointer">Post an Ad</button>
         <button type="button" onclick="openHelpModal()" class="hover:text-[#143278] font-medium cursor-pointer">Help &amp; Support</button>
         <span class="text-slate-400">&copy; 2026 PROMO-HUB Uganda</span>
@@ -1504,6 +1513,8 @@
       const cartBadge = document.getElementById('cart-badge-count');
       if (cartBadge) {
         cartBadge.textContent = String(appState.cart.length);
+        cartBadge.classList.toggle('hidden', appState.cart.length === 0);
+        cartBadge.classList.toggle('flex', appState.cart.length > 0);
       }
       const favPill = document.getElementById('fav-count-pill');
       if (favPill) {
@@ -1959,8 +1970,8 @@
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-extrabold text-lg text-slate-900">Live Marketplace Activity &amp; Analytics</h3>
-            <p class="text-xs text-slate-500">Real-time operational telemetry across Kampala, Entebbe, Jinja, Mbarara &amp; Gulu</p>
+            <h3 class="font-extrabold text-lg text-slate-900">Marketplace Overview — Local Preview</h3>
+            <p class="text-xs text-slate-500">This browser-only preview does not contain shared marketplace analytics.</p>
           </div>
           <div class="flex items-center gap-2">
             <button
@@ -1968,7 +1979,7 @@
               onclick="simulateLiveTrafficPulse()"
               class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
             >
-              + Simulate Live Activity
+              Analytics unavailable
             </button>
           </div>
         </div>
@@ -1995,9 +2006,9 @@
             <span class="text-[11px] font-semibold text-slate-500 uppercase">Verified Sellers</span>
             <div class="mt-1.5 flex items-baseline justify-between">
               <span class="text-2xl font-extrabold text-slate-900">${verifiedSellers}</span>
-              <span class="text-[11px] font-bold text-emerald-600">100% KYC</span>
+              <span class="text-[11px] font-semibold text-slate-500">Preview data</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">Pro shops &amp; dealers</p>
+            <p class="text-[11px] text-slate-400 mt-1">Verification requires secure review</p>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
@@ -2012,7 +2023,7 @@
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <span class="text-[11px] font-semibold text-slate-500 uppercase">Today's Views</span>
             <div class="mt-1.5 flex items-baseline justify-between">
-              <span class="text-lg font-extrabold text-slate-500">Not connected</span>
+              <span class="text-lg font-extrabold text-slate-500">Unavailable</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Connect analytics to view real visitor counts</p>
           </div>
@@ -2024,8 +2035,8 @@
           <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
-                <h4 class="font-bold text-sm text-slate-900">Marketplace GMV (UGX Millions) &amp; Traffic</h4>
-                <p class="text-[11px] text-slate-500">Tracked orders, cart saves, and high-intent buyer inquiries</p>
+                <h4 class="font-bold text-sm text-slate-900">Marketplace Analytics</h4>
+                <p class="text-[11px] text-slate-500">Charts will appear when real orders and traffic tracking are connected.</p>
               </div>
               <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
                 <button
@@ -2042,35 +2053,12 @@
             </div>
 
             <!-- Bar Visualization -->
-            <div class="h-48 flex items-end justify-between gap-3 pt-6 pb-2 px-2 border-b border-slate-100">
-              ${chartSeries
-                .map((bar) => {
-                  const pct = Math.round((bar.gmvM / maxGmv) * 100);
-                  return `
-                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                      <span class="text-[10px] font-bold text-slate-600 opacity-85 group-hover:text-[#143278]">${bar.gmvM}M</span>
-                      <div class="w-full max-w-[44px] rounded-t-md bg-gradient-to-t from-[#143278] to-[#2563EB] group-hover:from-[#F59E0B] group-hover:to-[#FBBF24] transition-all" style="height: ${Math.max(pct, 12)}%;"></div>
-                      <span class="text-[11px] font-semibold text-slate-500">${bar.label}</span>
-                    </div>`;
-                })
-                .join('')}
+            <div class="h-48 flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 px-5 text-center">
+              <p class="text-xs text-slate-500">No verified sales or visitor data is available in this frontend-only preview.</p>
             </div>
 
             <!-- Category Share Breakdown -->
-            <div class="mt-4 grid grid-cols-3 gap-3 text-xs">
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                <span class="text-[11px] text-slate-500 block">Electronics &amp; Solar</span>
-                <span class="font-extrabold text-slate-900">44% Share</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                <span class="text-[11px] text-slate-500 block">Automotive &amp; Spares</span>
-                <span class="font-extrabold text-slate-900">31% Share</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                <span class="text-[11px] text-slate-500 block">Home, Fashion &amp; Agro</span>
-                <span class="font-extrabold text-slate-900">25% Share</span>
-              </div>
-            </div>
+            <div class="mt-4 rounded-lg bg-slate-50 border border-slate-100 p-3 text-xs text-slate-500">Category performance breakdown will be available after real marketplace activity is connected.</div>
           </div>
 
           <!-- Real-Time Activity Audit Log (5 cols) -->
@@ -2106,7 +2094,7 @@
                       <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">${escapeHTML(log.time)}</span>
                     </div>`;
                 })
-                .join('')}
+                .join('') : '<p class="py-8 text-center text-xs text-slate-400">No activity recorded in this browser yet.</p>'}
             </div>
           </div>
         </div>
@@ -2119,7 +2107,7 @@
     }
 
     function simulateLiveTrafficPulse() {
-      showToast('Visitor analytics are unavailable until a real analytics service is connected.', 'info');
+      showToast('Visitor analytics are not available in this frontend-only preview.', 'info');
     }
 
     function clearAdminLogs() {
