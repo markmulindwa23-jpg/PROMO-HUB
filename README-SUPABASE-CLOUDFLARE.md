@@ -1,34 +1,82 @@
-# PROMO-HUB — Supabase + GitHub + Cloudflare Pages
+# PROMORA — Supabase + GitHub + Cloudflare Pages
 
-This branch establishes the backend foundation for the supplied PROMO-HUB marketplace.
+PROMORA is a discovery and advertising marketplace. Buyers browse listings and contact sellers directly. PROMORA does **not** process product purchases, product orders, cart payments, commissions, or buyer-to-seller money.
+
+PROMORA revenue is limited to:
+- Seller subscriptions.
+- Paid listing advertising / promotion packages.
 
 ## Stack
 - Supabase: Postgres, Auth, Storage and Row Level Security.
-- GitHub: source control and deployment trigger.
+- GitHub: source control.
 - Cloudflare Pages: static hosting.
 
-## Supabase setup
-1. Create a Supabase project.
-2. Run `supabase/migrations/202612110001_initial_marketplace.sql` in SQL Editor.
-3. Create a Storage bucket named `listing-images`.
-4. Copy the Project URL and publishable key (or legacy anon key) from Project Settings → API into `src/config.js`.
+## Existing setup
+The Supabase project URL and publishable key are configured in `src/config.js`. The publishable key is intended for browser use; never commit a service-role/secret key or database password.
 
-Never put a service-role/secret key or database password in browser code or GitHub. The first administrator must be assigned manually in Supabase SQL Editor after registering that account: `insert into public.user_roles(user_id, role) select id, 'admin' from auth.users where email = 'YOUR_ADMIN_EMAIL' on conflict do nothing;`.
+The first administrator must be assigned manually after registering that account:
+```sql
+insert into public.user_roles(user_id, role)
+select id, 'admin' from auth.users
+where email = 'YOUR_ADMIN_EMAIL'
+on conflict do nothing;
+```
 
-## Important implementation status
-The original storefront interactions still need to be migrated from localStorage/mock flows. Before launch:
-- replace demo sign-in with Supabase Auth;
-- remove public Admin Studio access and enforce admin permissions through RLS;
-- replace localStorage listing writes with database operations;
-- replace mock checkout with trusted server-created orders and verified payment callbacks (direct browser order/payment writes are intentionally blocked by RLS);
-- add Storage policies for seller-owned uploads;
-- implement scheduled price alerts and notifications;
-- add server-side validation, rate limits, moderation and audit logging.
+## Database migrations
+Apply migrations in order in Supabase SQL Editor:
+1. `supabase/migrations/202612110001_initial_marketplace.sql`
+2. `supabase/migrations/202612110002_promora_revenue_model.sql`
 
-The SQL and JS files are a foundation, not a claim that the old UI is already fully connected.
+The second migration:
+- Adds seller subscription plans and subscription history.
+- Adds platform payment records for subscriptions and advertising only.
+- Allows seller requests for subscription and advertising packages.
+- Restricts payment verification to administrators / trusted server role.
+- Adds an admin RPC that activates the subscription or promotion only after verification.
+- Removes browser policies that enabled new product orders and product payment records.
+- Retains old order-related tables and existing data; they are legacy and must not be used.
+
+## Storage
+The first migration configures the public `listing-images` bucket with a 5MB image limit and seller-owned upload paths. If the bucket/policies were changed manually, review them in Supabase Storage before launch.
+
+## Seller subscriptions
+Subscription plan prices are deliberately not guessed. After applying the migration, sign in as an administrator, open **Business Centre → Admin controls**, and add the plans with their UGX price, duration and listing limit. The plans then appear to sellers.
+
+## Advertising packages
+The existing packages are:
+- Starter Promotion: UGX 5,000 / 24 hours.
+- Weekly Promotion: UGX 20,000 / 7 days.
+- Monthly Promotion: UGX 50,000 / 30 days.
+
+A seller requests a package for an approved listing. The request remains pending until the administrator verifies the external payment and marks it successful in Business Centre.
+
+## Payments
+The current implementation creates pending platform payment records and supports manual administrator verification. It does **not** yet integrate a live Mobile Money, card, bank or payment-provider checkout. A real provider must be selected and its server-side webhook verified before automated payment confirmation can be enabled. Never trust a browser callback as proof of payment.
+
+## Current interface
+- Supabase Auth sign-in and registration.
+- Seller advert submission to Supabase, pending moderation.
+- Optional seller WhatsApp/phone contact and listing image upload.
+- Seller subscriptions and advertising request centre.
+- Admin listing moderation, seller verification, plan management and manual payment verification.
+- Product discovery and direct seller contact; no product checkout.
+
+Some older storefront sections and demo catalogue content may still require migration to fully live Supabase data. Do not treat demo/local-only values as published listings.
 
 ## Cloudflare Pages
-Connect this GitHub repository to Cloudflare Pages. Use Framework preset: None, no build command, and the repository root as the output directory. Use this feature branch for preview testing; keep `main` as production until the preview is verified. Git-connected Pages deploys automatically on pushes.
+Connect the GitHub repository to Cloudflare Pages:
+- Framework preset: None.
+- Build command: leave blank.
+- Build output directory: `/` (repository root).
+- Preview branch: `supabase-cloudflare-foundation`.
+Keep `main` as production until the preview is tested.
 
-## Next step
-Add the Supabase Project URL and public publishable/anon key. Do not share the service-role key.
+## Pre-launch checklist
+- Apply both SQL migrations in Supabase.
+- Confirm `listing-images` bucket and seller-folder policies.
+- Register an admin account and assign the admin role with SQL.
+- Add seller subscription plans.
+- Test registration, advert submission, image upload, approval, subscription request and payment verification.
+- Select and integrate a payment provider for automated platform payments.
+- Verify all catalogue cards load live active listings rather than demo data.
+- Test desktop and mobile layouts before merging to production.
