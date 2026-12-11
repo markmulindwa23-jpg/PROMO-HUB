@@ -25,7 +25,7 @@ function renderAuthModal() {
   const isRegister = mode === "register";
   window.openModal(`
     <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-      <div><h3 class="font-extrabold text-sm text-slate-900">${isRegister ? "Create your PROMO-HUB account" : "Welcome back to PROMO-HUB"}</h3>
+      <div><h3 class="font-extrabold text-sm text-slate-900">${isRegister ? "Create your PROMORA account" : "Welcome back to PROMORA"}</h3>
       <p class="text-[11px] text-slate-500 mt-1">${isRegister ? "Join buyers and sellers across Uganda." : "Sign in to continue to the marketplace."}</p></div>
       <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-lg cursor-pointer">&times;</button>
     </div>
@@ -41,7 +41,7 @@ function renderAuthModal() {
       <input id="auth-password" type="password" required minlength="8" autocomplete="${isRegister ? "new-password" : "current-password"}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="At least 8 characters"></div>
       <p id="auth-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5" role="alert"></p>
       <button id="auth-submit" type="submit" style="background-color:var(--navy-primary)" class="w-full py-2.5 rounded-lg text-white text-sm font-bold">${isRegister ? "Create account" : "Sign in"}</button>
-      <p class="text-center text-xs text-slate-600">${isRegister ? "Already have an account?" : "New to PROMO-HUB?"}
+      <p class="text-center text-xs text-slate-600">${isRegister ? "Already have an account?" : "New to PROMORA?"}
         <button type="button" id="auth-switch" class="font-bold text-[#143278] underline">${isRegister ? "Sign in" : "Create an account"}</button>
       </p>
       <p class="text-[10px] text-slate-400 text-center">Your account is securely managed by Supabase.</p>
@@ -69,7 +69,7 @@ async function submitAuth(event) {
       if (result.session && result.user) {
         setAccount(result.user);
         window.closeModal();
-        notify("Your PROMO-HUB account has been created.");
+        notify("Your PROMORA account has been created.");
       } else {
         errorBox.textContent = "Account created. Check your email for the confirmation link, then sign in.";
         errorBox.classList.remove("hidden");
