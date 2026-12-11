@@ -132,6 +132,12 @@ window.PROMORA_SAVE_PRICE_ALERT = async (listingId, targetPrice) => {
   if (!user) { window.openAuthModal?.(); throw new Error("Sign in to save a price alert."); }
   return buyerApi.setPriceAlert(user.id, listingId, targetPrice);
 };
+window.PROMORA_GET_PRICE_ALERTS = async () => buyerApi.myPriceAlerts();
+window.PROMORA_DISABLE_PRICE_ALERT = async (listingId) => {
+  const alerts = await buyerApi.myPriceAlerts();
+  const alert = alerts.find(item => item.listing_id === listingId && item.is_active);
+  if (alert) await buyerApi.disablePriceAlert(alert.id);
+};
 window.PROMORA_TOGGLE_FAVORITE = async (listingId, isAdding) => {
   const user = await authApi.currentUser();
   if (!user) return false;
