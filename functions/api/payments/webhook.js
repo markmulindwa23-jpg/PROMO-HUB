@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
     if (!expected || !supplied || supplied !== expected) return json({ error: "Invalid webhook signature." }, 401);
     const event = await request.json();
     const data = event?.data || {};
-    if (data.id && data.tx_ref && (data.status === "successful" || event?.event === "charge.completed")) {
+    if (data.id && data.tx_ref && data.status === "successful") {
       await verifyAndActivate(env, String(data.id), String(data.tx_ref));
     }
     return json({ received: true });
