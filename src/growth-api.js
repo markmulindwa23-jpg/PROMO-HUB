@@ -76,14 +76,14 @@ export const growthApi = {
     if (error) throw error;
     if (!profile) throw new Error("This seller storefront is not available.");
     const [listings, reviews, followerCount] = await Promise.all([
-      db().from("listings").select("id,title,description,price_ugx,old_price_ugx,city,area,is_promoted,view_count,video_url,listing_images(storage_path,alt_text,sort_order)").eq("seller_id", userId).eq("status", "active").order("is_promoted", { ascending: false }).order("created_at", { ascending: false }),
+      db().from("listings").select("id,title,description,price_ugx,old_price_ugx,city,area,is_promoted,view_count,stock_quantity,video_url,listing_images(storage_path,alt_text,sort_order)").eq("seller_id", userId).eq("status", "active").order("is_promoted", { ascending: false }).order("created_at", { ascending: false }),
       db().from("reviews").select("rating").eq("seller_id", userId),
       db().from("seller_follows").select("follower_id", { count: "exact", head: true }).eq("seller_id", userId)
     ]);
     for (const result of [listings, reviews, followerCount]) if (result.error) throw result.error;
     const ratingRows = reviews.data || [];
     const averageRating = ratingRows.length ? ratingRows.reduce((sum, x) => sum + Number(x.rating), 0) / ratingRows.length : null;
-    return { profile, listings: listings.data || [], followers: followerCount.count || 0, reviewCount: ratingRows.length, averageRating };
+    return { profile, listings: (listings.data || []).map(row => ({ ...row, imageUrl: row.listing_images?.[0]?.storage_path ? db().storage.from("listing-images").getPublicUrl(row.listing_images[0].storage_path).data.publicUrl : "" })), followers: followerCount.count || 0, reviewCount: ratingRows.length, averageRating };
   },
 
   async followSeller(sellerId) {
