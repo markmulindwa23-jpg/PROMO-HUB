@@ -200,7 +200,8 @@ async function handleAction(button) {
     if (action === "preview-store") { await openStorefront(id); return; }
     if (action === "follow") { await growthApi.followSeller(id); await openStorefront(id); return; }
     if (action === "unfollow") { await growthApi.unfollowSeller(id); await renderTab(); return; }
-    if (action === "disable-alert") { await growthApi.disablePriceAlert(id); await renderTab(); return; }\n    if (action === "inventory") { const next = prompt("Enter the new stock quantity (0 means out of stock):", button.dataset.stock || "0"); if (next === null) return; await growthApi.updateInventory(id, next); await renderTab(); return; }
+    if (action === "disable-alert") { await growthApi.disablePriceAlert(id); await renderTab(); return; }
+    if (action === "inventory") { const next = prompt("Enter the new stock quantity (0 means out of stock):", button.dataset.stock || "0"); if (next === null) return; await growthApi.updateInventory(id, next); await renderTab(); return; }
     if (action === "read-notification") { await growthApi.markNotificationRead(id); await renderTab(); return; }
     if (action.startsWith("report-")) { const status=action.replace("report-",""); await growthApi.updateReport(id,status); await renderTab(); return; }
     if (action === "suspend-listing") { await growthApi.moderateListing(id,"suspended"); await renderTab(); return; }
