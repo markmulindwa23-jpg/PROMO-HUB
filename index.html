@@ -1608,6 +1608,21 @@
       renderPromotedProducts();
     }
 
+    async function submitProductQuestion(event, listingId) {
+      event.preventDefault();
+      const field = document.getElementById('question-' + listingId);
+      const question = field ? field.value.trim() : '';
+      if (!question) return;
+      try {
+        if (!window.PROMORA_ASK_QUESTION) throw new Error('Questions are temporarily unavailable.');
+        await window.PROMORA_ASK_QUESTION(listingId, question);
+        field.value = '';
+        showToast('Your question was sent to the seller.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Could not send your question.', 'error');
+      }
+    }
+
     function contactSeller(productId) {
       const prod = appState.products.find((p) => p.id === productId);
       if (!prod) return;
@@ -1639,6 +1654,7 @@
           logActivity(appState.user ? appState.user.name : `Visitor (${appState.selectedCity})`, 'Customer', `Favorited "${prod.title}"`, 'favorite');
         }
       }
+      if (window.PROMORA_TOGGLE_FAVORITE) window.PROMORA_TOGGLE_FAVORITE(productId, idx < 0).catch((error) => showToast(error.message || 'Could not sync favorite.', 'error'));
       updateHeaderCounters();
       renderPromotedProducts();
     }
@@ -1758,6 +1774,11 @@
             <h3 class="font-extrabold text-lg text-slate-900 mt-1.5">${escapeHTML(item.title)}</h3>
             <p class="font-extrabold text-xl text-[#143278] mt-1">${formatUGX(item.priceUGX)}</p>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHTML(item.description)}</p>
+            <form class="mt-4 space-y-2" onsubmit="submitProductQuestion(event, '${item.id}')">
+              <label class="block text-xs font-bold text-slate-700">Ask the seller a question</label>
+              <textarea id="question-${item.id}" required minlength="5" maxlength="1500" rows="2" placeholder="Ask about condition, availability or collection..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+              <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--navy-primary)">Send question</button>
+            </form>
           </div>
           <div class="flex items-center gap-2.5 pt-2">
             <button type="button" onclick="contactSeller('${item.id}'); closeModal();" style="background-color: var(--amber-primary);" class="flex-1 py-2.5 rounded-lg text-slate-950 font-extrabold text-xs cursor-pointer">Contact Seller</button>
