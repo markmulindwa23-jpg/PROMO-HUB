@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEY='promohub_feature_tools_v1', active='compare';
-function read(){try{return JSON.parse(localStorage.getItem(KEY))||{watched:[],compare:[],drafts:[]}}catch(e){return {watched:[],compare:[],drafts:[]}}}
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{watched:[],compare:[]}}catch(e){return {watched:[],compare:[]}}}
 var state=read();
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -34,10 +34,7 @@ async function loadWatched(){
 }
 function render(){
  var ps=items(),html='';
- if(active==='seller'){
- html='<div class="grid"><div class="card"><div class="muted">Your listing drafts</div><h2>'+state.drafts.length+'</h2></div><div class="card"><div class="muted">Promotion packages</div><b>UGX 5,000 / 24 hours</b><br><b>UGX 20,000 / 7 days</b><br><b>UGX 50,000 / 30 days</b></div><div class="card"><b>Local preview only</b><p class="muted">Seller accounts, payments and public publishing are not connected yet.</p></div></div><div class="card"><h3>Create a listing draft</h3><form id="ph-seller"><div class="grid"><div><label>Product name</label><input name="title" required maxlength="90"></div><div><label>Price (UGX)</label><input name="price" type="number" min="500" required></div><div><label>Category</label><select name="category"><option>Electronics</option><option>Fashion</option><option>Home & Living</option><option>Vehicles</option><option>Property</option><option>Services</option><option>Other</option></select></div><div><label>Location</label><select name="location">'+cities.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div></div><label>Description</label><textarea name="description" rows="3" maxlength="500"></textarea><p><button class="btn">Save listing draft</button></p></form></div><div class="card"><h3>Your drafts</h3>';
- html+=state.drafts.length?'<table><tr><th>Listing</th><th>Price</th><th>Location</th><th></th></tr>'+state.drafts.map(function(d){return '<tr><td>'+esc(d.title)+'</td><td>'+cash(d.price)+'</td><td>'+esc(d.location)+'</td><td><button class="btn" data-action="delete" data-id="'+d.id+'">Delete</button></td></tr>'}).join('')+'</table>':'<p class="muted">No drafts saved yet.</p>';html+='</div>';frame('Seller Dashboard',html);
- }else if(active==='compare'){
+ if(active==='compare'){
  html='<div class="card"><h3>Choose up to three products</h3><p class="muted">Compare prices, sellers, locations and ratings from the current catalogue.</p><div class="grid">'+ps.map(function(p){return '<label class="card"><input data-compare type="checkbox" value="'+esc(p.id)+'" '+(state.compare.includes(p.id)?'checked':'')+' style="width:auto"> '+esc(p.title)+'<br><span class="muted">'+cash(p.priceUGX)+'</span></label>'}).join('')+'</div></div><div class="card"><h3>Comparison</h3>';
  var chosen=state.compare.map(function(id){return ps.find(function(p){return p.id===id})}).filter(Boolean);
  if(chosen.length){html+='<table><tr><th>Detail</th>'+chosen.map(function(p){return '<th>'+esc(p.title)+'</th>'}).join('')+'</tr>';[['Price',function(p){return cash(p.priceUGX)}],['Seller',function(p){return esc(p.sellerName)}],['Location',function(p){return esc(p.location)}],['Category',function(p){return esc(p.category)}],['Seller verification',function(p){return p.sellerVerified?'Verified':'Not verified'}],['Rating',function(p){return p.rating?p.rating+'/5':'Not rated'}]].forEach(function(row){html+='<tr><th>'+row[0]+'</th>'+chosen.map(function(p){return '<td>'+row[1](p)+'</td>'}).join('')+'</tr>'});html+='</table>'}else html+='<p class="muted">Select products to compare.</p>';html+='</div>';frame('Compare Products',html);
@@ -50,12 +47,10 @@ function render(){
 }
 async function submit(form){
  var d=new FormData(form);
- if(form.id==='ph-seller'){state.drafts.unshift({id:'draft-'+Date.now(),title:d.get('title'),price:Number(d.get('price')),category:d.get('category'),location:d.get('location'),description:d.get('description')});save();render()}
  if(form.id==='ph-watch'){var id=d.get('id'),p=items().find(function(x){return x.id===id}),target=Number(d.get('targetPrice'));if(!p||!Number.isSafeInteger(target)||target<0){alert('Choose a product and enter a valid target price.');return}try{if(!window.PROMORA_SAVE_PRICE_ALERT)throw new Error('Price alerts are unavailable. Refresh and try again.');var saved=await window.PROMORA_SAVE_PRICE_ALERT(id,target);state.watched=state.watched.filter(function(w){return w.id!==id});state.watched.push({id:id,alertId:saved.id,title:p.title,price:target,active:true});save();render();alert('Price alert saved to your PROMORA account. Notifications depend on the alert service being configured.')}catch(err){alert(err.message||'Could not save price alert.')}}
  if(form.id==='ph-delivery'){var a=d.get('from'),b=d.get('to'),base=a===b?5000:Math.max(rates[a]||12000,rates[b]||12000),amount=Math.round(base*Number(d.get('size'))*Number(d.get('speed'))/500)*500;document.getElementById('ph-result').innerHTML='<div class="muted">Estimated delivery charge</div><h2 style="font-size:28px;color:#143278">'+cash(amount)+'</h2><b>'+esc(a)+' → '+esc(b)+'</b><p class="muted">Planning estimate only. Confirm final price and delivery time with the seller or courier before paying.</p>'}
 }
 async function action(a,id){
- if(a==='delete')state.drafts=state.drafts.filter(function(x){return x.id!==id});
  if(a==='unwatch'){
   var watch=state.watched.find(function(x){return x.id===id});
   try{if(window.PROMORA_DISABLE_PRICE_ALERT)await window.PROMORA_DISABLE_PRICE_ALERT(id);else throw new Error('Price alert service unavailable.')}
