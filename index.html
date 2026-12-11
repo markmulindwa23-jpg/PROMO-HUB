@@ -997,4 +997,1783 @@
         sellerName: 'Wandegeya Woodworks',
         sellerVerified: false,
         deliveryNote: '',
+        rating: 5,        location: 'Wandegeya',
+        priceUGX: 1250000,
+        oldPriceUGX: 1250000,
+        extraTag: '',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/475569?text=Modern+Sofa+Set',
+        description: 'Solid Ugandan Mvule hardwood frame with high-density cushions and soft grey woven fabric.'
+      },
+      {
+        id: 'prod-6',
+        title: 'HP EliteBook 840 G6 Core i7',
+        category: 'electronics',
+        badgeText: 'Warranty Included',
+        badgeStyle: 'bg-[#15803D] text-white',
+        sellerBadge: '',
+        sellerName: 'Jinja Tech Solutions',
+        sellerVerified: true,
+        deliveryNote: '',
         rating: 5,
+        location: 'Jinja',
+        priceUGX: 1650000,
+        oldPriceUGX: 1650000,
+        extraTag: '',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/15803D?text=HP+EliteBook+840+G6',
+        description: 'HP EliteBook 840 G6 Intel Core i7, 16GB RAM, 512GB NVMe SSD, backlit keyboard, 6-month shop warranty.'
+      }
+    ];
+
+    const DEFAULT_ACTIVITY_LOGS = [
+      { id: 'log-1', time: 'Just now', actor: 'System Monitor', role: 'System', action: 'PROMO-HUB Uganda storefront & analytics engine initialized', type: 'system' },
+      { id: 'log-2', time: '4 mins ago', actor: 'Kampala Mobile Hub', role: 'Seller', action: 'Updated stock count for Samsung Galaxy S23 Ultra - 256GB', type: 'listing' },
+      { id: 'log-3', time: '12 mins ago', actor: 'Buyer (Entebbe)', role: 'Customer', action: 'Saved Solar Home Lighting Kit (300W, 3 Bulbs) to Cart', type: 'cart' },
+      { id: 'log-4', time: '28 mins ago', actor: 'Nakasero Auto Plaza', role: 'Dealer', action: 'Renewed Trusted Dealer badge on Toyota Harrier 2012', type: 'seller' },
+      { id: 'log-5', time: '1 hour ago', actor: 'Admin (Kampala HQ)', role: 'Admin', action: 'Activated Big Uganda Shopping Festival banner campaign', type: 'admin' }
+    ];
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CONFIG);
+        if (raw) {
+          return { ...DEFAULT_SITE_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_SITE_CONFIG };
+    }
+
+    function loadSavedProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LISTINGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+    }
+
+    function loadSavedLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LOGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_ACTIVITY_LOGS];
+    }
+
+    const appState = {
+      config: loadSavedConfig(),
+      products: loadSavedProducts(),
+      logs: loadSavedLogs(),
+      favorites: ['prod-1'],
+      cart: ['prod-1', 'prod-2', 'prod-4'],
+      selectedCity: 'Kampala, UG',
+      selectedCategory: 'all',
+      badgeFilter: null,
+      searchQuery: '',
+      sortBy: 'promoted',
+      heroSlideIndex: 0,
+      user: null,
+      adminTab: 'overview',
+      chartPeriod: '7d',
+      adminListingSearch: '',
+      pageViews: 14820
+    };
+
+    function persistConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(appState.config));
+      } catch (e) {}
+    }
+
+    function persistProducts() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LISTINGS, JSON.stringify(appState.products));
+      } catch (e) {}
+    }
+
+    function logActivity(actor, role, action, type = 'user') {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      appState.logs.unshift({
+        id: 'log-' + Date.now() + Math.random().toString(36).slice(2, 5),
+        time: timeStr,
+        actor,
+        role,
+        action,
+        type
+      });
+      if (appState.logs.length > 40) appState.logs.length = 40;
+      try {
+        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(appState.logs));
+      } catch (e) {}
+
+      // If Admin Studio Overview tab is open, refresh live feed automatically
+      const adminOverlay = document.getElementById('admin-studio-overlay');
+      if (adminOverlay && !adminOverlay.classList.contains('hidden') && appState.adminTab === 'overview') {
+        renderAdminTab('overview');
+      }
+    }
+
+    // =========================================================================
+    // 5. APPLY ADMIN BRANDING & APPEARANCE CONFIG TO LIVE DOM
+    // =========================================================================
+    function applySiteConfiguration() {
+      const cfg = appState.config;
+      const root = document.documentElement;
+
+      root.style.setProperty('--navy-primary', cfg.navyPrimary);
+      root.style.setProperty('--navy-dark', cfg.navyDark);
+      root.style.setProperty('--amber-primary', cfg.amberPrimary);
+      root.style.setProperty('--coral-promo', cfg.coralPromo);
+      root.style.setProperty('--bg-page', cfg.bgPage);
+      root.style.setProperty('--card-radius', cfg.cardRadius);
+      root.style.setProperty('--site-font', cfg.fontFamily);
+
+      // Brand Name & Tagline
+      const brandTitleEl = document.getElementById('brand-title-text');
+      const brandTaglineEl = document.getElementById('brand-tagline-text');
+      const footerBrandEl = document.getElementById('footer-brand-name');
+      if (brandTitleEl) brandTitleEl.textContent = cfg.brandName || 'PROMO-HUB';
+      if (brandTaglineEl) brandTaglineEl.textContent = cfg.tagline || "Uganda's Marketplace & Ads";
+      if (footerBrandEl) footerBrandEl.textContent = cfg.brandName || 'PROMO-HUB';
+      document.title = `${cfg.brandName || 'PROMO-HUB'} — ${cfg.tagline || "Uganda's Marketplace & Ads"}`;
+
+      // Brand Logo Emblem
+      const logoMarkEl = document.getElementById('brand-logo-mark');
+      if (logoMarkEl) {
+        const size = Number(cfg.logoSize) || 36;
+        if (cfg.logoPreset === 'custom' && cfg.customLogoUrl) {
+          logoMarkEl.innerHTML = `<img src="${escapeHTML(cfg.customLogoUrl)}" alt="${escapeHTML(cfg.brandName)}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:6px;" onerror="this.src='https://placehold.co/64x64/143278/F59E0B?text=LOGO'" />`;
+        } else {
+          const preset = LOGO_PRESETS[cfg.logoPreset] || LOGO_PRESETS.interlocking;
+          logoMarkEl.innerHTML = preset.svg(size);
+        }
+      }
+
+      // Section Visibility Toggles
+      const utilBar = document.getElementById('top-utility-bar');
+      const catStrip = document.getElementById('horizontal-category-strip');
+      const leftSidebar = document.getElementById('left-category-sidebar-wrap');
+      const mainHeroCol = document.getElementById('main-hero-col');
+      const rightPromoCol = document.getElementById('right-promo-col');
+
+      if (utilBar) utilBar.classList.toggle('hidden', !cfg.showUtilityBar);
+      if (catStrip) catStrip.classList.toggle('hidden', !cfg.showCategoryStrip);
+      if (leftSidebar) {
+        leftSidebar.classList.toggle('lg:flex', cfg.showLeftSidebar);
+        leftSidebar.classList.toggle('lg:hidden', !cfg.showLeftSidebar);
+      }
+      if (rightPromoCol) {
+        rightPromoCol.classList.toggle('hidden', !cfg.showRightPromoCards);
+      }
+
+      // Dynamically adapt center hero span when side columns are toggled
+      if (mainHeroCol) {
+        let span = 7;
+        if (!cfg.showLeftSidebar) span += 2;
+        if (!cfg.showRightPromoCards) span += 3;
+        mainHeroCol.className = mainHeroCol.className.replace(/lg:col-span-\d+/g, '').trim() + ` lg:col-span-${span}`;
+      }
+
+      // Hero Banner Texts & Photo
+      const heroMainEl = document.getElementById('hero-headline-main');
+      const heroSubEl = document.getElementById('hero-subtitle-text');
+      const heroBtn1El = document.getElementById('hero-primary-btn');
+      const heroBtn2El = document.getElementById('hero-secondary-btn');
+      const heroImg1El = document.getElementById('hero-img-1');
+
+      if (heroMainEl) {
+        heroMainEl.innerHTML = `${escapeHTML(cfg.heroHeadlineMain)}<br /><span id="hero-headline-highlight" style="color: var(--amber-primary);">${escapeHTML(cfg.heroHeadlineHighlight)}</span>`;
+      }
+      if (heroSubEl) heroSubEl.textContent = cfg.heroSubtitle;
+      if (heroBtn1El) heroBtn1El.textContent = cfg.heroPrimaryBtn;
+      if (heroBtn2El) heroBtn2El.textContent = cfg.heroSecondaryBtn;
+      if (heroImg1El && cfg.heroImg1) heroImg1El.src = cfg.heroImg1;
+
+      // Right Promo Cards Text
+      const p1Title = document.getElementById('promo1-title');
+      const p1Sub = document.getElementById('promo1-subtitle');
+      const p1Btn = document.getElementById('promo1-btn');
+      const p2Title = document.getElementById('promo2-title');
+      const p2Btn = document.getElementById('promo2-btn');
+
+      if (p1Title) p1Title.innerHTML = escapeHTML(cfg.promo1Title).replace(/\n/g, '<br />');
+      if (p1Sub) p1Sub.textContent = cfg.promo1Subtitle;
+      if (p1Btn) p1Btn.textContent = cfg.promo1Btn;
+      if (p2Title) p2Title.innerHTML = escapeHTML(cfg.promo2Title).replace(/\n/g, '<br />');
+      if (p2Btn) p2Btn.textContent = cfg.promo2Btn;
+
+      // Show pill if customized from default
+      const isModified = JSON.stringify(cfg) !== JSON.stringify(DEFAULT_SITE_CONFIG);
+      const statusPill = document.getElementById('admin-live-status-pill');
+      if (statusPill) {
+        statusPill.classList.toggle('hidden', !isModified);
+        statusPill.classList.toggle('inline-flex', isModified);
+      }
+    }
+
+    // =========================================================================
+    // 6. STOREFRONT HELPERS & RENDERERS
+    // =========================================================================
+    function formatUGX(val) {
+      return 'UGX ' + Math.round(Number(val) || 0).toLocaleString('en-US');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg =
+        type === 'success'
+          ? 'bg-[#10B981] text-white'
+          : type === 'admin'
+          ? 'bg-[#143278] text-white border border-amber-400/50'
+          : 'bg-slate-900 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center justify-between gap-2 animate-modal ${bg}`;
+      el.innerHTML = `<span>${escapeHTML(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function renderNavigationCategories() {
+      const searchSelect = document.getElementById('header-search-category');
+      if (searchSelect) {
+        searchSelect.innerHTML =
+          `<option value="all">All Categories</option>` +
+          TOP_STRIP_CATEGORIES.map((c) => `<option value="${c.id}">${escapeHTML(c.label)}</option>`).join('');
+      }
+
+      const stripEl = document.getElementById('top-category-strip');
+      if (stripEl) {
+        stripEl.innerHTML = TOP_STRIP_CATEGORIES.map((cat) => {
+          const isActive = appState.selectedCategory === cat.id;
+          return `
+            <button
+              type="button"
+              onclick="selectCategoryFilter('${cat.id}')"
+              class="cat-strip-item ${isActive ? 'active' : ''} flex flex-col items-center justify-center px-2 py-1 rounded-md hover:bg-slate-50 transition-colors cursor-pointer group"
+            >
+              ${FINE_LINE_ICONS[cat.icon] || FINE_LINE_ICONS.electronics}
+              <span class="text-[11px] font-medium mt-1 whitespace-nowrap ${
+                isActive ? 'text-[#143278] font-bold' : 'text-slate-700 group-hover:text-slate-950'
+              }">${escapeHTML(cat.label)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      const sidebarEl = document.getElementById('left-category-sidebar');
+      if (sidebarEl) {
+        sidebarEl.innerHTML = LEFT_SIDEBAR_CATEGORIES.map((cat) => {
+          const isActive = appState.selectedCategory === cat.id;
+          return `
+            <button
+              type="button"
+              onclick="selectCategoryFilter('${cat.id}')"
+              class="sidebar-cat-item ${isActive ? 'active bg-blue-50/70' : ''} w-full flex items-center gap-2.5 px-3.5 py-[7px] text-left hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span class="shrink-0 scale-[0.82]">${FINE_LINE_ICONS[cat.icon] || FINE_LINE_ICONS.electronics}</span>
+              <span class="text-[12px] truncate ${isActive ? 'font-bold text-[#143278]' : 'font-medium text-slate-700'}">${escapeHTML(cat.label)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      const flyoutGrid = document.getElementById('flyout-categories-grid');
+      if (flyoutGrid) {
+        flyoutGrid.innerHTML = TOP_STRIP_CATEGORIES.map(
+          (cat) => `
+          <button
+            type="button"
+            onclick="selectCategoryFilter('${cat.id}'); closeAllCategoriesFlyout();"
+            class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-100 hover:border-[#143278]/30 hover:bg-slate-50 text-left transition-colors cursor-pointer"
+          >
+            ${FINE_LINE_ICONS[cat.icon] || FINE_LINE_ICONS.electronics}
+            <span class="text-xs font-semibold text-slate-800">${escapeHTML(cat.label)}</span>
+          </button>`
+        ).join('');
+      }
+    }
+
+    function renderHeroDots() {
+      const dotsEl = document.getElementById('hero-carousel-dots');
+      if (!dotsEl) return;
+      dotsEl.innerHTML = [0, 1, 2, 3, 4, 5, 6]
+        .map(
+          (idx) => `
+          <button
+            type="button"
+            onclick="setHeroSlide(${idx})"
+            class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer ${
+              idx === appState.heroSlideIndex ? 'bg-[#10B981] scale-125' : 'bg-white/75 hover:bg-white'
+            }"
+            aria-label="Hero slide ${idx + 1}"
+          ></button>`
+        )
+        .join('');
+    }
+
+    function setHeroSlide(idx) {
+      appState.heroSlideIndex = idx;
+      const slide = HERO_SLIDES_DATA[idx % HERO_SLIDES_DATA.length];
+      appState.config.heroHeadlineMain = slide.headlineMain;
+      appState.config.heroHeadlineHighlight = slide.headlineHighlight;
+      appState.config.heroSubtitle = slide.subtitle;
+      appState.config.heroPrimaryBtn = slide.primaryBtn;
+      appState.config.heroSecondaryBtn = slide.secondaryBtn;
+      applySiteConfiguration();
+      renderHeroDots();
+    }
+
+    function renderStarRow(count = 5) {
+      let stars = '';
+      for (let i = 0; i < count; i++) {
+        stars += `<svg class="w-3 h-3 text-[#F59E0B] fill-current inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+      }
+      return stars;
+    }
+
+    function getFilteredProducts() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      let list = appState.products.filter((p) => {
+        if (p.status === 'Suspended') return false;
+        if (appState.selectedCategory !== 'all' && p.category !== appState.selectedCategory) return false;
+        if (appState.badgeFilter && p.badgeText !== appState.badgeFilter) return false;
+        if (q) {
+          const hay = `${p.title} ${p.location} ${p.badgeText} ${p.sellerName} ${p.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (appState.sortBy === 'price-asc') {
+        list.sort((a, b) => a.priceUGX - b.priceUGX);
+      } else if (appState.sortBy === 'price-desc') {
+        list.sort((a, b) => b.priceUGX - a.priceUGX);
+      } else {
+        list.sort((a, b) => (b.isPromoted ? 1 : 0) - (a.isPromoted ? 1 : 0));
+      }
+
+      return list;
+    }
+
+    function renderPromotedProducts() {
+      const grid = document.getElementById('promoted-products-grid');
+      const noResults = document.getElementById('no-results-box');
+      const filterChip = document.getElementById('active-filter-chip');
+      const filterText = document.getElementById('active-filter-text');
+
+      if (!grid) return;
+
+      const activeParts = [];
+      if (appState.selectedCategory !== 'all') {
+        const catObj = TOP_STRIP_CATEGORIES.find((c) => c.id === appState.selectedCategory);
+        activeParts.push(catObj ? catObj.label : appState.selectedCategory);
+      }
+      if (appState.badgeFilter) activeParts.push(appState.badgeFilter);
+      if (appState.searchQuery) activeParts.push(`"${appState.searchQuery}"`);
+
+      if (filterChip && filterText) {
+        if (activeParts.length > 0) {
+          filterText.textContent = activeParts.join(' • ');
+          filterChip.classList.remove('hidden');
+        } else {
+          filterChip.classList.add('hidden');
+        }
+      }
+
+      const items = getFilteredProducts();
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        if (noResults) noResults.classList.remove('hidden');
+        return;
+      }
+
+      if (noResults) noResults.classList.add('hidden');
+
+      grid.innerHTML = items
+        .map((item) => {
+          const isFav = appState.favorites.includes(item.id);
+          return `
+            <article class="product-card bg-white border border-slate-200/90 overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div>
+                <!-- Product Image Frame -->
+                <div onclick="openProductDetailModal('${item.id}')" class="relative h-[155px] bg-[#F8FAFC] overflow-hidden cursor-pointer group">
+                  <img
+                    src="${escapeHTML(item.image)}"
+                    alt="${escapeHTML(item.title)}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onerror="this.src='${escapeHTML(item.fallback)}'"
+                  />
+
+                  <!-- Top Left Status Badge -->
+                  ${
+                    item.badgeText
+                      ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-[4px] text-[10px] font-bold tracking-wide shadow-2xs ${escapeHTML(item.badgeStyle)}">
+                          ${escapeHTML(item.badgeText)}
+                         </span>`
+                      : ''
+                  }
+
+                  <!-- Bottom Left Verified Pro Seller Pill -->
+                  ${
+                    item.sellerBadge
+                      ? `<span class="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-white/95 text-[#143278] text-[10px] font-bold shadow-xs">
+                          <svg class="w-3 h-3 text-[#2563EB] fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                          <span>${escapeHTML(item.sellerBadge)}</span>
+                         </span>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Product Body -->
+                <div class="p-3">
+                  <h3
+                    onclick="openProductDetailModal('${item.id}')"
+                    class="font-bold text-[12.5px] text-slate-900 leading-snug line-clamp-2 min-h-[34px] hover:text-[#143278] cursor-pointer"
+                  >
+                    ${escapeHTML(item.title)}
+                  </h3>
+
+                  <!-- Delivery Note or Star Rating + Location -->
+                  <div class="mt-1.5 min-h-[18px] flex items-center gap-1 text-[11px]">
+                    ${
+                      item.deliveryNote
+                        ? `<span class="inline-flex items-center gap-1 text-[#059669] font-medium">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="15" height="12" rx="1"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/></svg>
+                            <span>${escapeHTML(item.deliveryNote)}</span>
+                           </span>`
+                        : `<span class="inline-flex items-center gap-1 text-slate-500">
+                            <span class="tracking-tighter">${renderStarRow(item.rating)}</span>
+                            <span class="ml-0.5 text-slate-600 font-medium">${escapeHTML(item.location)}</span>
+                           </span>`
+                    }
+                  </div>
+
+                  <!-- UGX Price Row -->
+                  <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+                    <span class="font-extrabold text-[13.5px] text-slate-950">${formatUGX(item.priceUGX)}</span>
+                    ${
+                      item.oldPriceUGX
+                        ? `<span class="text-[10.5px] text-slate-400 line-through">${formatUGX(item.oldPriceUGX)}</span>`
+                        : ''
+                    }
+                    ${
+                      item.extraTag
+                        ? `<span class="text-[10.5px] font-semibold text-[#059669]">${escapeHTML(item.extraTag)}</span>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Footer: Buy Now + Favorite Heart -->
+              <div class="px-3 pb-3 pt-0.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="addToCart('${item.id}')"
+                  style="background-color: var(--amber-primary);"
+                  class="flex-1 h-[32px] rounded-[6px] hover:opacity-95 text-slate-950 font-bold text-[12px] transition-opacity cursor-pointer"
+                >
+                  Buy Now
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleFavorite('${item.id}')"
+                  class="w-[32px] h-[32px] rounded-[6px] border border-slate-200 hover:border-slate-300 bg-white flex items-center justify-center transition-colors cursor-pointer ${
+                    isFav ? 'text-rose-600 border-rose-200 bg-rose-50/40' : 'text-slate-500 hover:text-rose-600'
+                  }"
+                  title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}"
+                  aria-label="Favorite"
+                >
+                  <svg class="w-4 h-4 ${isFav ? 'fill-current' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 20.5s-7-4.5-9-8.8C1.3 8 3.6 4.5 7.2 4.5c2.1 0 3.8 1.1 4.8 2.7 1-1.6 2.7-2.7 4.8-2.7 3.6 0 5.9 3.5 4.2 7.2-2 4.3-9 8.8-9 8.8z"/>
+                  </svg>
+                </button>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    function updateHeaderCounters() {
+      const cartBadge = document.getElementById('cart-badge-count');
+      if (cartBadge) {
+        cartBadge.textContent = String(appState.cart.length);
+      }
+      const favPill = document.getElementById('fav-count-pill');
+      if (favPill) {
+        if (appState.favorites.length > 0) {
+          favPill.textContent = String(appState.favorites.length);
+          favPill.classList.remove('hidden');
+        } else {
+          favPill.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. STOREFRONT INTERACTIONS (ALL RECORDED IN ADMIN ACTIVITY LOG)
+    // =========================================================================
+    function handleSearchSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('header-search-input');
+      appState.searchQuery = input ? input.value : '';
+      renderPromotedProducts();
+      scrollToHotDeals();
+      if (appState.searchQuery.trim()) {
+        logActivity(appState.user ? appState.user.name : `Visitor (${appState.selectedCity})`, 'Customer', `Searched for "${appState.searchQuery.trim()}"`, 'search');
+      }
+    }
+
+    function selectCategoryFilter(catId) {
+      appState.selectedCategory = catId || 'all';
+      appState.badgeFilter = null;
+      const headerSelect = document.getElementById('header-search-category');
+      if (headerSelect) headerSelect.value = appState.selectedCategory;
+      renderNavigationCategories();
+      renderPromotedProducts();
+      logActivity(appState.user ? appState.user.name : `Visitor (${appState.selectedCity})`, 'Customer', `Filtered category: ${catId}`, 'search');
+    }
+
+    function filterByBadgeOrCategory(badgeText) {
+      appState.badgeFilter = badgeText;
+      appState.selectedCategory = 'all';
+      renderNavigationCategories();
+      renderPromotedProducts();
+      scrollToHotDeals();
+    }
+
+    function filterByHotDeals() {
+      appState.badgeFilter = null;
+      appState.selectedCategory = 'all';
+      appState.sortBy = 'promoted';
+      renderNavigationCategories();
+      renderPromotedProducts();
+      scrollToHotDeals();
+    }
+
+    function handleSortListings(val) {
+      appState.sortBy = val;
+      renderPromotedProducts();
+    }
+
+    function resetStorefrontFilters(event) {
+      if (event) event.preventDefault();
+      appState.selectedCategory = 'all';
+      appState.badgeFilter = null;
+      appState.searchQuery = '';
+      appState.sortBy = 'promoted';
+      const input = document.getElementById('header-search-input');
+      const select = document.getElementById('header-search-category');
+      const sortEl = document.getElementById('sort-listings-select');
+      if (input) input.value = '';
+      if (select) select.value = 'all';
+      if (sortEl) sortEl.value = 'promoted';
+      renderNavigationCategories();
+      renderPromotedProducts();
+    }
+
+    function scrollToHotDeals() {
+      const el = document.getElementById('hot-deals-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cycleProductHighlight() {
+      const first = appState.products.shift();
+      if (first) appState.products.push(first);
+      renderPromotedProducts();
+    }
+
+    function addToCart(productId) {
+      const prod = appState.products.find((p) => p.id === productId);
+      if (!prod) return;
+      appState.cart.push(productId);
+      updateHeaderCounters();
+      showToast(`Added "${prod.title}" to Cart / Saved`, 'success');
+      logActivity(appState.user ? appState.user.name : `Buyer (${appState.selectedCity})`, 'Customer', `Added "${prod.title}" (${formatUGX(prod.priceUGX)}) to Cart`, 'cart');
+    }
+
+    function toggleFavorite(productId) {
+      const prod = appState.products.find((p) => p.id === productId);
+      const idx = appState.favorites.indexOf(productId);
+      if (idx >= 0) {
+        appState.favorites.splice(idx, 1);
+        showToast('Removed from Favorites');
+      } else {
+        appState.favorites.push(productId);
+        showToast('Saved to Favorites', 'success');
+        if (prod) {
+          logActivity(appState.user ? appState.user.name : `Visitor (${appState.selectedCity})`, 'Customer', `Favorited "${prod.title}"`, 'favorite');
+        }
+      }
+      updateHeaderCounters();
+      renderPromotedProducts();
+    }
+
+    function toggleCityDropdown(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('city-dropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+
+    function setSelectedCity(city) {
+      appState.selectedCity = city;
+      const lbl = document.getElementById('selected-city-label');
+      if (lbl) lbl.textContent = city;
+      const dd = document.getElementById('city-dropdown');
+      if (dd) dd.classList.add('hidden');
+      showToast(`Location set to ${city}`);
+    }
+
+    function toggleAllCategoriesFlyout(event) {
+      if (event) event.stopPropagation();
+      const flyout = document.getElementById('all-categories-flyout');
+      if (flyout) flyout.classList.toggle('hidden');
+    }
+
+    function closeAllCategoriesFlyout() {
+      const flyout = document.getElementById('all-categories-flyout');
+      if (flyout) flyout.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. DRAWERS & STOREFRONT MODALS
+    // =========================================================================
+    function openDrawer(mode) {
+      const backdrop = document.getElementById('side-drawer-backdrop');
+      const titleEl = document.getElementById('drawer-title');
+      const bodyEl = document.getElementById('drawer-body');
+      const footerEl = document.getElementById('drawer-footer');
+      if (!backdrop || !titleEl || !bodyEl || !footerEl) return;
+
+      const ids = mode === 'favorites' ? appState.favorites : appState.cart;
+      titleEl.textContent = mode === 'favorites' ? `Saved Favorites (${ids.length})` : `Cart / Saved Items (${ids.length})`;
+
+      if (ids.length === 0) {
+        bodyEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-10">No items here yet. Browse Promoted Listings to add items.</p>`;
+        footerEl.innerHTML = `<button type="button" onclick="closeDrawer()" style="background-color: var(--navy-primary);" class="w-full py-2.5 rounded-lg text-white text-xs font-bold cursor-pointer">Continue Shopping</button>`;
+      } else {
+        let totalUGX = 0;
+        bodyEl.innerHTML = ids
+          .map((id, idx) => {
+            const item = appState.products.find((p) => p.id === id);
+            if (!item) return '';
+            totalUGX += item.priceUGX;
+            return `
+              <div class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 bg-white">
+                <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" class="w-14 h-14 rounded object-cover bg-slate-100" onerror="this.src='${escapeHTML(item.fallback)}'" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(item.title)}</p>
+                  <p class="text-xs font-extrabold text-[#143278] mt-0.5">${formatUGX(item.priceUGX)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHTML(item.location)}</p>
+                </div>
+                <button type="button" onclick="removeFromDrawer('${mode}', ${idx})" class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 cursor-pointer">&times;</button>
+              </div>`;
+          })
+          .join('');
+
+        footerEl.innerHTML =
+          mode === 'cart'
+            ? `<div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-600">Estimated Total</span>
+                <span class="text-base font-extrabold text-slate-900">${formatUGX(totalUGX)}</span>
+               </div>
+               <button type="button" onclick="completeMockCheckout(${totalUGX})" style="background-color: var(--amber-primary);" class="w-full py-2.5 rounded-lg text-slate-950 text-xs font-extrabold cursor-pointer">Proceed to Order Inquiry</button>`
+            : `<button type="button" onclick="closeDrawer()" style="background-color: var(--navy-primary);" class="w-full py-2.5 rounded-lg text-white text-xs font-bold cursor-pointer">Done</button>`;
+      }
+
+      backdrop.classList.remove('hidden');
+    }
+
+    function removeFromDrawer(mode, index) {
+      if (mode === 'favorites') {
+        appState.favorites.splice(index, 1);
+      } else {
+        appState.cart.splice(index, 1);
+      }
+      updateHeaderCounters();
+      renderPromotedProducts();
+      openDrawer(mode);
+    }
+
+    function completeMockCheckout(totalUGX) {
+      const count = appState.cart.length;
+      appState.cart = [];
+      updateHeaderCounters();
+      closeDrawer();
+      showToast(`Order inquiry submitted for ${count} items (${formatUGX(totalUGX)})!`, 'success');
+      logActivity(appState.user ? appState.user.name : `Buyer (${appState.selectedCity})`, 'Customer', `Submitted order inquiry worth ${formatUGX(totalUGX)} (${count} items)`, 'order');
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('side-drawer-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      if (!backdrop || !content) return;
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openProductDetailModal(id) {
+      const item = appState.products.find((p) => p.id === id);
+      if (!item) return;
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <span class="text-xs font-bold text-[#143278]">${escapeHTML(item.sellerName)} &bull; ${escapeHTML(item.location)}</span>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" class="w-full h-52 object-cover rounded-lg bg-slate-100" onerror="this.src='${escapeHTML(item.fallback)}'" />
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${escapeHTML(item.badgeStyle)}">${escapeHTML(item.badgeText || 'FEATURED')}</span>
+              <span class="text-xs text-slate-500">${renderStarRow(item.rating)} (${item.location})</span>
+            </div>
+            <h3 class="font-extrabold text-lg text-slate-900 mt-1.5">${escapeHTML(item.title)}</h3>
+            <p class="font-extrabold text-xl text-[#143278] mt-1">${formatUGX(item.priceUGX)}</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHTML(item.description)}</p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-2">
+            <button type="button" onclick="addToCart('${item.id}'); closeModal();" style="background-color: var(--amber-primary);" class="flex-1 py-2.5 rounded-lg text-slate-950 font-extrabold text-xs cursor-pointer">Buy Now / Add to Cart</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Close</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openPostAdModal() {
+      const catOptions = TOP_STRIP_CATEGORIES.map((c) => `<option value="${c.id}">${escapeHTML(c.label)}</option>`).join('');
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h3 class="font-extrabold text-sm text-slate-900">Post a Free Advert on ${escapeHTML(appState.config.brandName)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+        <form onsubmit="submitNewAdvert(event)" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Advert / Item Title *</label>
+            <input id="new-ad-title" type="text" required placeholder="e.g., iPhone 15 Pro Max 256GB or Bajaj Boxer 150" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+              <select id="new-ad-cat" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">${catOptions}</select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Price (UGX) *</label>
+              <input id="new-ad-price" type="number" min="1000" step="1000" required placeholder="e.g., 850000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">City / Area *</label>
+              <input id="new-ad-loc" type="text" required value="Kampala" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Shop / Seller Name *</label>
+              <input id="new-ad-seller" type="text" required value="${escapeHTML(appState.user ? appState.user.name : 'Kampala Verified Shop')}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Description *</label>
+            <textarea id="new-ad-desc" rows="2" required placeholder="Condition, warranty, delivery options across Uganda..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
+            <button type="submit" style="background-color: var(--amber-primary);" class="px-4 py-2 rounded-lg text-slate-950 text-xs font-extrabold cursor-pointer">Publish Advert</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewAdvert(event) {
+      event.preventDefault();
+      const title = document.getElementById('new-ad-title').value.trim();
+      const category = document.getElementById('new-ad-cat').value;
+      const priceUGX = Number(document.getElementById('new-ad-price').value);
+      const location = document.getElementById('new-ad-loc').value.trim();
+      const sellerName = document.getElementById('new-ad-seller').value.trim();
+      const description = document.getElementById('new-ad-desc').value.trim();
+
+      const newProd = {
+        id: 'prod-' + Date.now(),
+        title,
+        category,
+        badgeText: 'NEW AD',
+        badgeStyle: 'bg-[#143278] text-white',
+        sellerBadge: 'Verified Pro Seller',
+        sellerName,
+        sellerVerified: true,
+        deliveryNote: '',
+        rating: 5,
+        location,
+        priceUGX,
+        oldPriceUGX: null,
+        extraTag: '',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/143278/F59E0B?text=New+Advert',
+        description
+      };
+
+      appState.products.unshift(newProd);
+      persistProducts();
+      renderPromotedProducts();
+      closeModal();
+      showToast('Advert published to Promoted Listings!', 'success');
+      logActivity(sellerName, 'Seller', `Published new advert "${title}" (${formatUGX(priceUGX)}) in ${location}`, 'listing');
+    }
+
+    function openAuthModal() {
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h3 class="font-extrabold text-sm text-slate-900">Sign In or Register — ${escapeHTML(appState.config.brandName)}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+        <form onsubmit="submitUserSignIn(event)" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name or Business Name</label>
+            <input id="signin-name" type="text" required value="Mukasa Traders UG" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email or Ugandan Phone (+256)</label>
+            <input id="signin-contact" type="text" required value="+256 772 410 890" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="closeModal(); openAdminStudio('overview');" class="text-xs font-bold text-[#143278] hover:underline cursor-pointer">Open Admin Studio &rarr;</button>
+            <button type="submit" style="background-color: var(--navy-primary);" class="px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer">Continue</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitUserSignIn(event) {
+      event.preventDefault();
+      const name = document.getElementById('signin-name').value.trim();
+      appState.user = { name };
+      const lbl = document.getElementById('account-nav-label');
+      if (lbl) lbl.textContent = name.split(' ')[0];
+      closeModal();
+      showToast(`Signed in as ${name}`, 'success');
+      logActivity(name, 'User', 'Signed into marketplace account', 'user');
+    }
+
+    function openHelpModal() {
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h3 class="font-extrabold text-sm text-slate-900">Help &amp; Support — Uganda Desk</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+        <div class="p-5 space-y-3 text-xs text-slate-600 leading-relaxed">
+          <p><strong class="text-slate-900">Buyer Safety in Uganda:</strong> Inspect items on delivery or at verified shop premises in Kampala, Nakasero, Wandegeya, Entebbe, Jinja, Mbarara, or Gulu before completing payment.</p>
+          <p><strong class="text-slate-900">Admin Customization:</strong> Click <em>Admin Studio</em> in the top bar to customize the logo, colors, banners, and monitor live marketplace activity.</p>
+          <div class="pt-2 text-right">
+            <button type="button" onclick="closeModal()" style="background-color: var(--navy-primary);" class="px-4 py-2 rounded-lg text-white font-bold cursor-pointer">Close</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 9. ADMIN STUDIO & LIVE ACTIVITY MONITORING DASHBOARD
+    // =========================================================================
+    function openAdminStudio(tab = 'overview') {
+      const overlay = document.getElementById('admin-studio-overlay');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+      switchAdminTab(tab);
+    }
+
+    function closeAdminStudio() {
+      const overlay = document.getElementById('admin-studio-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function switchAdminTab(tabName) {
+      appState.adminTab = tabName;
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-admin-tab') === tabName;
+        btn.className = active
+          ? 'admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer bg-[#143278] text-white shadow-xs'
+          : 'admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer text-slate-700 hover:bg-slate-100';
+      });
+      renderAdminTab(tabName);
+    }
+
+    function renderAdminTab(tabName) {
+      const viewport = document.getElementById('admin-tab-viewport');
+      if (!viewport) return;
+
+      if (tabName === 'overview') {
+        renderAdminOverviewTab(viewport);
+      } else if (tabName === 'branding') {
+        renderAdminBrandingTab(viewport);
+      } else if (tabName === 'banners') {
+        renderAdminBannersTab(viewport);
+      } else if (tabName === 'listings') {
+        renderAdminListingsTab(viewport);
+      }
+    }
+
+    // --- TAB 1: ACTIVITY MONITORING DASHBOARD ---
+    function renderAdminOverviewTab(container) {
+      const activeListings = appState.products.filter((p) => p.status !== 'Suspended').length;
+      const totalGMV = appState.products.reduce((acc, p) => acc + (Number(p.priceUGX) || 0), 0);
+      const verifiedSellers = new Set(appState.products.filter((p) => p.sellerVerified).map((p) => p.sellerName)).size;
+      const pendingMod = appState.products.filter((p) => p.status === 'Pending Review').length;
+
+      const chartSeries =
+        appState.chartPeriod === '30d'
+          ? [
+              { label: 'Wk 1', gmvM: 38, viewsK: 11.2 },
+              { label: 'Wk 2', gmvM: 46, viewsK: 13.8 },
+              { label: 'Wk 3', gmvM: 54, viewsK: 15.1 },
+              { label: 'Wk 4', gmvM: 68, viewsK: 18.4 }
+            ]
+          : [
+              { label: 'Mon', gmvM: 12, viewsK: 2.1 },
+              { label: 'Tue', gmvM: 16, viewsK: 2.6 },
+              { label: 'Wed', gmvM: 14, viewsK: 2.4 },
+              { label: 'Thu', gmvM: 21, viewsK: 3.2 },
+              { label: 'Fri', gmvM: 28, viewsK: 4.1 },
+              { label: 'Sat', gmvM: 34, viewsK: 4.9 },
+              { label: 'Sun', gmvM: 26, viewsK: 3.8 }
+            ];
+
+      const maxGmv = Math.max(...chartSeries.map((d) => d.gmvM), 1);
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900">Live Marketplace Activity &amp; Analytics</h3>
+            <p class="text-xs text-slate-500">Real-time operational telemetry across Kampala, Entebbe, Jinja, Mbarara &amp; Gulu</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="simulateLiveTrafficPulse()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+            >
+              + Simulate Live Activity
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Real-Time KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Active Listings</span>            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-2xl font-extrabold text-slate-900">${activeListings}</span>
+              <span class="text-[11px] font-bold text-emerald-600">+14.2%</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Across 12 UG categories</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Catalog Value (UGX)</span>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-lg font-extrabold text-[#143278]">${formatUGX(totalGMV)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Active inventory &amp; deals</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Verified Sellers</span>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-2xl font-extrabold text-slate-900">${verifiedSellers}</span>
+              <span class="text-[11px] font-bold text-emerald-600">100% KYC</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Pro shops &amp; dealers</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Moderation Queue</span>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-2xl font-extrabold ${pendingMod > 0 ? 'text-amber-600' : 'text-slate-900'}">${pendingMod}</span>
+              <button type="button" onclick="switchAdminTab('listings')" class="text-[11px] font-bold text-[#143278] hover:underline cursor-pointer">Review &rarr;</button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Awaiting admin review</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Today's Views</span>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="text-2xl font-extrabold text-slate-900">${appState.pageViews.toLocaleString()}</span>
+              <span class="text-[11px] font-bold text-emerald-600">Live</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Kampala &amp; regional traffic</p>
+          </div>
+        </div>
+
+        <!-- Analytics Chart + Live Audit Feed -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Interactive Revenue & Traffic Bar Chart (7 cols) -->
+          <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Marketplace GMV (UGX Millions) &amp; Traffic</h4>
+                <p class="text-[11px] text-slate-500">Tracked orders, cart saves, and high-intent buyer inquiries</p>
+              </div>
+              <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
+                <button
+                  type="button"
+                  onclick="setAdminChartPeriod('7d')"
+                  class="px-2.5 py-1 rounded-md font-bold cursor-pointer ${appState.chartPeriod === '7d' ? 'bg-white text-[#143278] shadow-2xs' : 'text-slate-500'}"
+                >7 Days</button>
+                <button
+                  type="button"
+                  onclick="setAdminChartPeriod('30d')"
+                  class="px-2.5 py-1 rounded-md font-bold cursor-pointer ${appState.chartPeriod === '30d' ? 'bg-white text-[#143278] shadow-2xs' : 'text-slate-500'}"
+                >30 Days</button>
+              </div>
+            </div>
+
+            <!-- Bar Visualization -->
+            <div class="h-48 flex items-end justify-between gap-3 pt-6 pb-2 px-2 border-b border-slate-100">
+              ${chartSeries
+                .map((bar) => {
+                  const pct = Math.round((bar.gmvM / maxGmv) * 100);
+                  return `
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                      <span class="text-[10px] font-bold text-slate-600 opacity-85 group-hover:text-[#143278]">${bar.gmvM}M</span>
+                      <div class="w-full max-w-[44px] rounded-t-md bg-gradient-to-t from-[#143278] to-[#2563EB] group-hover:from-[#F59E0B] group-hover:to-[#FBBF24] transition-all" style="height: ${Math.max(pct, 12)}%;"></div>
+                      <span class="text-[11px] font-semibold text-slate-500">${bar.label}</span>
+                    </div>`;
+                })
+                .join('')}
+            </div>
+
+            <!-- Category Share Breakdown -->
+            <div class="mt-4 grid grid-cols-3 gap-3 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500 block">Electronics &amp; Solar</span>
+                <span class="font-extrabold text-slate-900">44% Share</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500 block">Automotive &amp; Spares</span>
+                <span class="font-extrabold text-slate-900">31% Share</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500 block">Home, Fashion &amp; Agro</span>
+                <span class="font-extrabold text-slate-900">25% Share</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Activity Audit Log (5 cols) -->
+          <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <h4 class="font-bold text-sm text-slate-900">Real-Time Activity Feed</h4>
+              </div>
+              <button type="button" onclick="clearAdminLogs()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear Log</button>
+            </div>
+
+            <div class="flex-1 max-h-[300px] overflow-y-auto admin-scroll divide-y divide-slate-100 pr-1">
+              ${appState.logs
+                .map((log) => {
+                  const badgeColor =
+                    log.type === 'admin'
+                      ? 'bg-amber-100 text-amber-800'
+                      : log.type === 'order' || log.type === 'cart'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : log.type === 'listing'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-slate-100 text-slate-700';
+                  return `
+                    <div class="py-2.5 flex items-start justify-between gap-2.5">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-bold text-slate-900 truncate">${escapeHTML(log.actor)}</span>
+                          <span class="px-1.5 py-0.2 rounded text-[9.5px] font-bold ${badgeColor}">${escapeHTML(log.role)}</span>
+                        </div>
+                        <p class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">${escapeHTML(log.action)}</p>
+                      </div>
+                      <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">${escapeHTML(log.time)}</span>
+                    </div>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAdminChartPeriod(period) {
+      appState.chartPeriod = period;
+      renderAdminTab('overview');
+    }
+
+    function simulateLiveTrafficPulse() {
+      appState.pageViews += Math.floor(Math.random() * 45) + 18;
+      const sampleEvents = [
+        { actor: 'Buyer (Mbarara)', role: 'Customer', action: 'Viewed HP EliteBook 840 G6 Core i7 (UGX 1,650,000)', type: 'search' },
+        { actor: 'Gulu Agro Supplies', role: 'Seller', action: 'Updated regional delivery availability for Northern Uganda', type: 'seller' },
+        { actor: 'Buyer (Nakasero)', role: 'Customer', action: 'Requested inspection slot for Toyota Harrier 2012', type: 'order' }
+      ];
+      const pick = sampleEvents[Math.floor(Math.random() * sampleEvents.length)];
+      logActivity(pick.actor, pick.role, pick.action, pick.type);
+      renderAdminTab('overview');
+      showToast('Live telemetry refreshed', 'admin');
+    }
+
+    function clearAdminLogs() {
+      appState.logs = [];
+      logActivity('Admin', 'Admin', 'Cleared activity audit log', 'admin');
+      renderAdminTab('overview');
+    }
+
+    // --- TAB 2: BRAND, LOGO & SITE APPEARANCE CUSTOMIZER ---
+    function renderAdminBrandingTab(container) {
+      const cfg = appState.config;
+      const currentSize = Number(cfg.logoSize) || 36;
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900">Brand Logo &amp; Site Appearance Studio</h3>
+            <p class="text-xs text-slate-500">Every change updates the live storefront immediately and persists automatically</p>
+          </div>
+          <button
+            type="button"
+            onclick="resetAdminDefaults()"
+            class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+          >
+            Restore Original PROMO-HUB Look
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left 6 cols: Logo & Identity Studio -->
+          <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2.5">1. Logo &amp; Brand Identity</h4>
+
+            <!-- Live Logo Preview Box -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div id="admin-logo-preview-box">
+                  ${
+                    cfg.logoPreset === 'custom' && cfg.customLogoUrl
+                      ? `<img src="${escapeHTML(cfg.customLogoUrl)}" style="width:${currentSize}px;height:${currentSize}px;object-fit:contain;border-radius:6px;" />`
+                      : (LOGO_PRESETS[cfg.logoPreset] || LOGO_PRESETS.interlocking).svg(currentSize)
+                  }
+                </div>
+                <div class="leading-none">
+                  <div style="color: var(--navy-primary);" class="font-extrabold text-xl">${escapeHTML(cfg.brandName)}</div>
+                  <div class="text-[11px] text-slate-500 mt-1">${escapeHTML(cfg.tagline)}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase px-2 py-1 rounded bg-white border border-slate-200 text-slate-500">Live Header Preview</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Platform Brand Name</label>
+                <input
+                  type="text"
+                  value="${escapeHTML(cfg.brandName)}"
+                  oninput="updateAdminConfig('brandName', this.value)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold focus:outline-none focus:border-[#143278]"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Header Tagline</label>
+                <input
+                  type="text"
+                  value="${escapeHTML(cfg.tagline)}"
+                  oninput="updateAdminConfig('tagline', this.value)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]"
+                />
+              </div>
+            </div>
+
+            <!-- Vector Emblem Presets -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Choose Vector Logo Emblem</label>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.entries(LOGO_PRESETS)
+                  .map(
+                    ([key, item]) => `
+                    <button
+                      type="button"
+                      onclick="selectLogoPreset('${key}')"
+                      class="flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
+                        cfg.logoPreset === key ? 'border-[#143278] bg-blue-50/60 font-bold' : 'border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      ${item.svg(26)}
+                      <span class="text-[11.5px] text-slate-800">${escapeHTML(item.label)}</span>
+                    </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Upload Custom Logo File or Paste URL -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Custom Logo (PNG/SVG/JPG)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onchange="handleCustomLogoUpload(event)"
+                  class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-[#143278] file:text-white hover:file:opacity-90 cursor-pointer"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Or Paste Logo Image URL</label>
+                <input
+                  type="url"
+                  value="${escapeHTML(cfg.customLogoUrl || '')}"
+                  placeholder="https://example.com/logo.png"
+                  onchange="applyCustomLogoUrl(this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-[#143278]"
+                />
+              </div>
+            </div>
+
+            <!-- Logo Icon Size Slider -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Logo Icon Size</span>
+                <span>${currentSize}px</span>
+              </div>
+              <input
+                type="range"
+                min="26"
+                max="52"
+                value="${currentSize}"
+                oninput="updateAdminConfig('logoSize', Number(this.value)); renderAdminTab('branding');"
+                class="w-full accent-[#143278] cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- Right 6 cols: Theme Palette, Typography & Layout Structure -->
+          <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2.5">2. Color Palette, Typography &amp; Layout</h4>
+
+            <!-- One-Click Curated Color Presets -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Curated Ugandan Marketplace Palettes</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${THEME_PALETTE_PRESETS.map(
+                  (pal, idx) => `
+                  <button
+                    type="button"
+                    onclick="applyThemePalette(${idx})"
+                    class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 hover:border-[#143278] text-left transition-colors cursor-pointer"
+                  >
+                    <span class="text-xs font-semibold text-slate-800">${escapeHTML(pal.name)}</span>
+                    <span class="flex items-center gap-1">
+                      <span class="w-3.5 h-3.5 rounded-full" style="background:${pal.navyPrimary}"></span>
+                      <span class="w-3.5 h-3.5 rounded-full" style="background:${pal.amberPrimary}"></span>
+                      <span class="w-3.5 h-3.5 rounded-full" style="background:${pal.coralPromo}"></span>
+                    </span>
+                  </button>`
+                ).join('')}
+              </div>
+            </div>
+
+            <!-- Fine-Grained Color Pickers -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Primary Brand</label>
+                <input type="color" value="${cfg.navyPrimary}" onchange="updateAdminConfig('navyPrimary', this.value)" class="w-full h-9 rounded cursor-pointer border border-slate-200" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Top Bar Dark</label>
+                <input type="color" value="${cfg.navyDark}" onchange="updateAdminConfig('navyDark', this.value)" class="w-full h-9 rounded cursor-pointer border border-slate-200" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Accent / CTA</label>
+                <input type="color" value="${cfg.amberPrimary}" onchange="updateAdminConfig('amberPrimary', this.value)" class="w-full h-9 rounded cursor-pointer border border-slate-200" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Page Canvas</label>
+                <input type="color" value="${cfg.bgPage}" onchange="updateAdminConfig('bgPage', this.value)" class="w-full h-9 rounded cursor-pointer border border-slate-200" />
+              </div>
+            </div>
+
+            <!-- Typography & Corner Radius -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Storefront Font Family</label>
+                <select
+                  onchange="updateAdminConfig('fontFamily', this.value)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-medium"
+                >
+                  <option value="'Plus Jakarta Sans', 'Inter', sans-serif" ${cfg.fontFamily.includes('Plus Jakarta') ? 'selected' : ''}>Plus Jakarta Sans (Default)</option>
+                  <option value="'Inter', sans-serif" ${cfg.fontFamily.startsWith("'Inter'") ? 'selected' : ''}>Inter Clean Commercial</option>
+                  <option value="'Poppins', sans-serif" ${cfg.fontFamily.includes('Poppins') ? 'selected' : ''}>Poppins Geometric</option>
+                  <option value="'Outfit', sans-serif" ${cfg.fontFamily.includes('Outfit') ? 'selected' : ''}>Outfit Modern Display</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Card &amp; Banner Corner Style</label>
+                <select
+                  onchange="updateAdminConfig('cardRadius', this.value)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-medium"
+                >
+                  <option value="4px" ${cfg.cardRadius === '4px' ? 'selected' : ''}>Sharp Commercial (4px)</option>
+                  <option value="10px" ${cfg.cardRadius === '10px' ? 'selected' : ''}>Balanced Bento (10px Default)</option>
+                  <option value="18px" ${cfg.cardRadius === '18px' ? 'selected' : ''}>Soft Rounded (18px)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Homepage Section Visibility Switches -->
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Homepage Layout Modules</label>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+                  <input type="checkbox" ${cfg.showUtilityBar ? 'checked' : ''} onchange="updateAdminConfig('showUtilityBar', this.checked)" class="accent-[#143278]" />
+                  <span>Top Navy Utility Bar</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+                  <input type="checkbox" ${cfg.showCategoryStrip ? 'checked' : ''} onchange="updateAdminConfig('showCategoryStrip', this.checked)" class="accent-[#143278]" />
+                  <span>Horizontal Icon Strip</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+                  <input type="checkbox" ${cfg.showLeftSidebar ? 'checked' : ''} onchange="updateAdminConfig('showLeftSidebar', this.checked)" class="accent-[#143278]" />
+                  <span>Left Category Directory</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+                  <input type="checkbox" ${cfg.showRightPromoCards ? 'checked' : ''} onchange="updateAdminConfig('showRightPromoCards', this.checked)" class="accent-[#143278]" />
+                  <span>Right Promo Bento Cards</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateAdminConfig(key, value) {
+      appState.config[key] = value;
+      persistConfig();
+      applySiteConfiguration();
+      logActivity('Admin', 'Admin', `Updated appearance setting "${key}"`, 'admin');
+    }
+
+    function selectLogoPreset(presetKey) {
+      appState.config.logoPreset = presetKey;
+      persistConfig();
+      applySiteConfiguration();
+      renderAdminTab('branding');
+      showToast('Brand logo emblem updated!', 'admin');
+      logActivity('Admin', 'Admin', `Switched brand logo preset to "${presetKey}"`, 'admin');
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.config.customLogoUrl = e.target.result;
+        appState.config.logoPreset = 'custom';
+        persistConfig();
+        applySiteConfiguration();
+        renderAdminTab('branding');
+        showToast('Custom logo uploaded and applied!', 'admin');
+        logActivity('Admin', 'Admin', `Uploaded custom brand logo (${file.name})`, 'admin');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCustomLogoUrl(url) {
+      const clean = (url || '').trim();
+      if (!clean) return;
+      appState.config.customLogoUrl = clean;
+      appState.config.logoPreset = 'custom';
+      persistConfig();
+      applySiteConfiguration();
+      renderAdminTab('branding');
+      showToast('Custom logo URL applied!', 'admin');
+      logActivity('Admin', 'Admin', 'Updated custom brand logo via URL', 'admin');
+    }
+
+    function applyThemePalette(index) {
+      const pal = THEME_PALETTE_PRESETS[index];
+      if (!pal) return;
+      appState.config.navyPrimary = pal.navyPrimary;
+      appState.config.navyDark = pal.navyDark;
+      appState.config.amberPrimary = pal.amberPrimary;
+      appState.config.coralPromo = pal.coralPromo;
+      appState.config.bgPage = pal.bgPage;
+      persistConfig();
+      applySiteConfiguration();
+      renderAdminTab('branding');
+      showToast(`Applied "${pal.name}" theme!`, 'admin');
+      logActivity('Admin', 'Admin', `Applied color palette "${pal.name}"`, 'admin');
+    }
+
+    // --- TAB 3: HERO BANNER & PROMO CARDS EDITOR ---
+    function renderAdminBannersTab(container) {
+      const cfg = appState.config;
+      container.innerHTML = `
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Hero Banner &amp; Promotional Bento Editor</h3>
+          <p class="text-xs text-slate-500">Customize campaign headlines, discounts, button labels, and right-hand promo cards</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Main Center Hero Editor -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-3.5">
+            <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">Main Festival Hero Banner</h4>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Main Headline</label>
+              <input type="text" value="${escapeHTML(cfg.heroHeadlineMain)}" oninput="updateAdminConfig('heroHeadlineMain', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Gold Highlight Callout</label>
+              <input type="text" value="${escapeHTML(cfg.heroHeadlineHighlight)}" oninput="updateAdminConfig('heroHeadlineHighlight', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Regional Delivery Strip</label>
+              <textarea rows="2" oninput="updateAdminConfig('heroSubtitle', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">${escapeHTML(cfg.heroSubtitle)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Button</label>
+                <input type="text" value="${escapeHTML(cfg.heroPrimaryBtn)}" oninput="updateAdminConfig('heroPrimaryBtn', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Secondary CTA Button</label>
+                <input type="text" value="${escapeHTML(cfg.heroSecondaryBtn)}" oninput="updateAdminConfig('heroSecondaryBtn', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Main Hero Feature Photo URL</label>
+              <input type="url" value="${escapeHTML(cfg.heroImg1)}" onchange="updateAdminConfig('heroImg1', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+
+          <!-- Right-Hand Promo Cards Editor -->
+          <div class="space-y-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
+              <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">Top-Right Bento Card (Local Sellers)</h4>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Card Title</label>
+                <input type="text" value="${escapeHTML(cfg.promo1Title)}" oninput="updateAdminConfig('promo1Title', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle</label>
+                  <input type="text" value="${escapeHTML(cfg.promo1Subtitle)}" oninput="updateAdminConfig('promo1Subtitle', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Button Label</label>
+                  <input type="text" value="${escapeHTML(cfg.promo1Btn)}" oninput="updateAdminConfig('promo1Btn', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
+              <h4 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">Bottom-Right Bento Card (UGX Deals of the Day)</h4>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Promo Headline</label>
+                <input type="text" value="${escapeHTML(cfg.promo2Title)}" oninput="updateAdminConfig('promo2Title', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Button Label</label>
+                  <input type="text" value="${escapeHTML(cfg.promo2Btn)}" oninput="updateAdminConfig('promo2Btn', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Card Accent Color</label>
+                  <input type="color" value="${cfg.coralPromo}" onchange="updateAdminConfig('coralPromo', this.value)" class="w-full h-9 rounded cursor-pointer border border-slate-200" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 4: LISTINGS & SELLERS MODERATION MANAGER ---
+    function renderAdminListingsTab(container) {
+      const q = appState.adminListingSearch.trim().toLowerCase();
+      const filtered = appState.products.filter((p) => {
+        if (!q) return true;
+        return `${p.title} ${p.sellerName} ${p.location} ${p.badgeText}`.toLowerCase().includes(q);
+      });
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900">Listings, Pricing &amp; Seller Verification Manager</h3>
+            <p class="text-xs text-slate-500">Edit UGX prices, change promotional badges, verify sellers, or moderate listings live</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              value="${escapeHTML(appState.adminListingSearch)}"
+              oninput="appState.adminListingSearch = this.value; renderAdminTab('listings');"
+              placeholder="Filter listings or sellers..."
+              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs w-56 focus:outline-none focus:border-[#143278]"
+            />
+            <button
+              type="button"
+              onclick="closeAdminStudio(); openPostAdModal();"
+              style="background-color: var(--amber-primary);"
+              class="px-3.5 py-1.5 rounded-lg text-slate-950 text-xs font-extrabold cursor-pointer"
+            >
+              + Add Listing
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-4">Product / Advert</th>
+                  <th class="py-3 px-3">Seller &amp; KYC</th>
+                  <th class="py-3 px-3">Price (UGX)</th>
+                  <th class="py-3 px-3">Promo Badge</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered
+                  .map(
+                    (p) => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <img src="${escapeHTML(p.image)}" class="w-10 h-10 rounded object-cover bg-slate-100 shrink-0" onerror="this.src='${escapeHTML(p.fallback)}'" />
+                          <div class="min-w-0">
+                            <p class="font-bold text-slate-900 truncate max-w-[220px]">${escapeHTML(p.title)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHTML(p.location)} &bull; ${escapeHTML(p.category)}</p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="py-3 px-3">
+                        <div class="font-semibold text-slate-800">${escapeHTML(p.sellerName)}</div>
+                        <button
+                          type="button"
+                          onclick="toggleSellerVerification('${p.id}')"
+                          class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                            p.sellerVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                          }"
+                        >
+                          ${p.sellerVerified ? '&#10003; Verified Seller' : 'Verify Seller'}
+                        </button>
+                      </td>
+
+                      <td class="py-3 px-3">
+                        <input
+                          type="number"
+                          step="1000"
+                          value="${p.priceUGX}"
+                          onchange="adminUpdateProductPrice('${p.id}', this.value)"
+                          class="w-28 px-2 py-1 rounded border border-slate-200 font-bold text-slate-900 focus:border-[#143278] focus:outline-none"
+                        />
+                      </td>
+
+                      <td class="py-3 px-3">
+                        <select
+                          onchange="adminUpdateProductBadge('${p.id}', this.value)"
+                          class="px-2 py-1 rounded border border-slate-200 bg-white font-semibold text-slate-700"
+                        >
+                          <option value="HOT" ${p.badgeText === 'HOT' ? 'selected' : ''}>HOT</option>
+                          <option value="VERIFIED" ${p.badgeText === 'VERIFIED' ? 'selected' : ''}>VERIFIED</option>
+                          <option value="Trusted Dealer" ${p.badgeText === 'Trusted Dealer' ? 'selected' : ''}>Trusted Dealer</option>
+                          <option value="Local Artisan" ${p.badgeText === 'Local Artisan' ? 'selected' : ''}>Local Artisan</option>
+                          <option value="Top Quality" ${p.badgeText === 'Top Quality' ? 'selected' : ''}>Top Quality</option>
+                          <option value="Warranty Included" ${p.badgeText === 'Warranty Included' ? 'selected' : ''}>Warranty Included</option>
+                          <option value="NEW AD" ${p.badgeText === 'NEW AD' ? 'selected' : ''}>NEW AD</option>
+                        </select>
+                      </td>
+
+                      <td class="py-3 px-3">
+                        <button
+                          type="button"
+                          onclick="toggleProductStatus('${p.id}')"
+                          class="px-2.5 py-1 rounded-full text-[10.5px] font-bold cursor-pointer ${
+                            p.status === 'Suspended' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'
+                          }"
+                        >
+                          ${p.status === 'Suspended' ? 'Suspended' : 'Active'}
+                        </button>
+                      </td>
+
+                      <td class="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onclick="adminDeleteProduct('${p.id}')"
+                          class="px-2.5 py-1 rounded border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function adminUpdateProductPrice(id, newPrice) {
+      const item = appState.products.find((p) => p.id === id);
+      if (!item) return;
+      item.priceUGX = Math.max(1000, Number(newPrice) || item.priceUGX);
+      persistProducts();
+      renderPromotedProducts();
+      showToast(`Updated price for "${item.title}" to ${formatUGX(item.priceUGX)}`, 'admin');
+      logActivity('Admin', 'Admin', `Updated UGX price of "${item.title}" to ${formatUGX(item.priceUGX)}`, 'admin');
+    }
+
+    function adminUpdateProductBadge(id, badgeText) {
+      const item = appState.products.find((p) => p.id === id);
+      if (!item) return;
+      const badgeStyles = {
+        HOT: 'bg-[#F04E23] text-white',
+        VERIFIED: 'bg-[#10B981] text-white',
+        'Trusted Dealer': 'bg-[#1D4ED8] text-white',
+        'Local Artisan': 'bg-[#B45309] text-white',
+        'Top Quality': 'bg-[#64748B] text-white',
+        'Warranty Included': 'bg-[#15803D] text-white',
+        'NEW AD': 'bg-[#143278] text-white'
+      };
+      item.badgeText = badgeText;
+      item.badgeStyle = badgeStyles[badgeText] || 'bg-[#143278] text-white';
+      persistProducts();
+      renderPromotedProducts();
+      showToast(`Updated badge to "${badgeText}"`, 'admin');
+      logActivity('Admin', 'Admin', `Changed badge on "${item.title}" to ${badgeText}`, 'admin');
+    }
+
+    function toggleSellerVerification(id) {
+      const item = appState.products.find((p) => p.id === id);
+      if (!item) return;
+      item.sellerVerified = !item.sellerVerified;
+      item.sellerBadge = item.sellerVerified ? 'Verified Pro Seller' : '';
+      persistProducts();
+      renderPromotedProducts();
+      renderAdminTab('listings');
+      showToast(`${item.sellerName} verification ${item.sellerVerified ? 'approved' : 'revoked'}`, 'admin');
+      logActivity('Admin', 'Admin', `${item.sellerVerified ? 'Verified' : 'Unverified'} seller "${item.sellerName}"`, 'admin');
+    }
+
+    function toggleProductStatus(id) {
+      const item = appState.products.find((p) => p.id === id);
+      if (!item) return;
+      item.status = item.status === 'Suspended' ? 'Active' : 'Suspended';
+      persistProducts();
+      renderPromotedProducts();
+      renderAdminTab('listings');
+      showToast(`Listing "${item.title}" is now ${item.status}`, 'admin');
+      logActivity('Admin', 'Admin', `Set listing "${item.title}" status to ${item.status}`, 'admin');
+    }
+
+    function adminDeleteProduct(id) {
+      const idx = appState.products.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      const removed = appState.products.splice(idx, 1)[0];
+      persistProducts();
+      renderPromotedProducts();
+      renderAdminTab('listings');
+      showToast(`Removed "${removed.title}"`, 'admin');
+      logActivity('Admin', 'Admin', `Removed listing "${removed.title}" from storefront`, 'admin');
+    }
+
+    function resetAdminDefaults() {
+      appState.config = { ...DEFAULT_SITE_CONFIG };
+      appState.products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+      localStorage.removeItem(STORAGE_KEY_CONFIG);
+      localStorage.removeItem(STORAGE_KEY_LISTINGS);
+      applySiteConfiguration();
+      renderNavigationCategories();
+      renderPromotedProducts();
+      renderHeroDots();
+      const overlay = document.getElementById('admin-studio-overlay');
+      if (overlay && !overlay.classList.contains('hidden')) {
+        renderAdminTab(appState.adminTab);
+      }
+      showToast('Site logo, colors, banners & listings restored to default!', 'success');
+      logActivity('Admin', 'Admin', 'Reset storefront branding and listings to factory defaults', 'admin');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & GLOBAL EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      applySiteConfiguration();
+      renderNavigationCategories();
+      renderHeroDots();
+      renderPromotedProducts();
+      updateHeaderCounters();
+
+      document.addEventListener('click', (e) => {
+        const cityDd = document.getElementById('city-dropdown');
+        if (cityDd && !cityDd.classList.contains('hidden')) {
+          cityDd.classList.add('hidden');
+        }
+        const flyout = document.getElementById('all-categories-flyout');
+        const allBtn = document.getElementById('all-categories-btn');
+        if (flyout && !flyout.classList.contains('hidden') && !flyout.contains(e.target) && allBtn && !allBtn.contains(e.target)) {
+          closeAllCategoriesFlyout();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeDrawer();
+          closeAllCategoriesFlyout();
+          closeAdminStudio();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
