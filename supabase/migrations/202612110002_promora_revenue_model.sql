@@ -6,7 +6,7 @@ create table if not exists public.seller_subscription_plans (
   id text primary key,
   name text not null,
   description text,
-  price_ugx bigint not null check (price_ugx >= 0),
+  price_ugx bigint not null check (price_ugx > 0),
   duration_days integer not null check (duration_days > 0),
   listing_limit integer,
   is_active boolean not null default true,
@@ -184,12 +184,14 @@ grant execute on function public.admin_verify_platform_payment(uuid,text) to aut
 -- Seller-facing listing questions and reviews are independent of a product purchase.
 create policy "reviewer create own" on public.reviews for insert to authenticated
 with check (reviewer_id=auth.uid() and exists (
-  select 1 from public.listings l where l.id=listing_id and l.seller_id=seller_id and l.status='active'
+  select 1 from public.listings l where l.id=public.reviews.listing_id and l.seller_id=public.reviews.seller_id and l.status='active'
 ));
 create policy "reviewer update own admin" on public.reviews for update to authenticated
 using (reviewer_id=auth.uid() or public.is_admin())
 with check (reviewer_id=auth.uid() or public.is_admin());
 
-grant select on public.seller_subscription_plans, public.seller_subscriptions, public.platform_payment_records to anon, authenticated;
+grant select on public.seller_subscription_plans to anon, authenticated;
+grant select on public.seller_subscriptions, public.platform_payment_records to authenticated;
+grant insert, update, delete on public.seller_subscription_plans to authenticated;
 grant insert on public.seller_subscriptions, public.platform_payment_records, public.advertisement_purchases to authenticated;
 grant update on public.seller_subscriptions, public.platform_payment_records to authenticated;
