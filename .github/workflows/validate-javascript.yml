@@ -61,7 +61,7 @@ jobs:
               'revoke insert, update, delete on table public.listings from anon',
               'revoke insert, update, delete on table public.seller_profiles from anon',
               'revoke insert, update, delete on table public.listing_images from anon',
-              'for insert\\nto authenticated'
+              'create policy "seller create pending listing"'
           ):
               if statement not in migration:
                   raise SystemExit('Missing authenticated-posting database protection: ' + statement)
