@@ -203,7 +203,7 @@ export const growthApi = {
   async updateInventory(id, quantity) {
     const value = Number(quantity);
     if (!Number.isSafeInteger(value) || value < 0) throw new Error("Enter a whole-number stock quantity of zero or more.");
-    const { error } = await db().from("listings").update({ stock_quantity: value }).eq("id", id);
+    const { error } = await db().rpc("seller_update_listing_inventory", { listing_uuid: id, quantity_value: value });
     if (error) throw error;
   },
   async moderateListing(id, status) {
