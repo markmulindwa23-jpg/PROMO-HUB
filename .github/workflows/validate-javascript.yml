@@ -21,3 +21,29 @@ jobs:
             echo "Checking $file"
             node --input-type=module --check < "$file"
           done < <(find src functions -type f -name '*.js' | sort)
+      - name: Check inline storefront JavaScript
+        shell: bash
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.parts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == 'script':
+                      self.capture = not any(name.lower() == 'src' for name, _ in attrs)
+              def handle_data(self, data):
+                  if self.capture:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == 'script':
+                      self.capture = False
+          parser = InlineScripts()
+          with open('index.html', encoding='utf-8') as source:
+              parser.feed(source.read())
+          with open('/tmp/promora-inline.js', 'w', encoding='utf-8') as output:
+              output.write('\\n'.join(parser.parts))
+          PY
+          node --check /tmp/promora-inline.js
