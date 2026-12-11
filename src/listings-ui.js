@@ -25,7 +25,10 @@ async function submitListing(form) {
   const category = value("new-ad-cat");
   const price = Number(value("new-ad-price"));
   const location = value("new-ad-loc");
-  const sellerName = value("new-ad-seller") || user.user_metadata?.full_name || "PROMO-HUB Seller";
+  const sellerName = value("new-ad-seller") || user.user_metadata?.full_name || "PROMORA Seller";
+  const sellerPhone = value("new-ad-phone") || user.user_metadata?.phone || "";
+  const imageFile = document.getElementById("new-ad-image")?.files?.[0] || null;
+  if (imageFile && (!["image/jpeg","image/png","image/webp"].includes(imageFile.type) || imageFile.size > 5 * 1024 * 1024)) throw new Error("Use a JPG, PNG or WebP image up to 5MB.");
   const description = value("new-ad-desc");
   if (!title || !category || !Number.isSafeInteger(price) || price < 0 || !location || !description) {
     throw new Error("Please complete all advert details and enter a valid price.");
@@ -35,7 +38,7 @@ async function submitListing(form) {
   const { error: profileError } = await db.from("seller_profiles").upsert({
     user_id: user.id,
     business_name: sellerName,
-    phone: user.user_metadata?.phone || null,
+    phone: sellerPhone || null,
     location
   }, { onConflict: "user_id" });
   if (profileError) throw profileError;
@@ -48,9 +51,17 @@ async function submitListing(form) {
     categoryId: CATEGORY_MAP[category] || category,
     priceUGX: price, condition: "used", city, area, stockQuantity: 1
   });
+  if (imageFile) {
+    const extension = imageFile.type === "image/png" ? "png" : imageFile.type === "image/webp" ? "webp" : "jpg";
+    const storagePath = user.id + "/" + created.id + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await db.storage.from("listing-images").upload(storagePath, imageFile, { contentType: imageFile.type, upsert: false });
+    if (uploadError) throw uploadError;
+    const { error: imageError } = await db.from("listing_images").insert({ listing_id: created.id, storage_path: storagePath, alt_text: title, sort_order: 0 });
+    if (imageError) throw imageError;
+  }
   window.closeModal?.();
-  message("Your advert has been saved to PROMO-HUB and submitted for review. It will appear publicly after approval.");
-  window.dispatchEvent(new CustomEvent("promohub:listing-created", { detail: created }));
+  message("Your advert has been saved to PROMORA and submitted for review. It will appear publicly after approval.");
+  window.dispatchEvent(new CustomEvent("promora:listing-created", { detail: created }));
 }
 
 document.addEventListener("submit", async (event) => {
