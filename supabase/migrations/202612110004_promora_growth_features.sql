@@ -192,6 +192,21 @@ drop trigger if exists promora_price_alert_notification on public.listings;
 create trigger promora_price_alert_notification after update of price_ugx on public.listings
 for each row execute function public.notify_promora_price_alert();
 
+create or replace function public.seller_update_listing_inventory(listing_uuid uuid, quantity_value integer)
+returns void language plpgsql security definer set search_path = public
+as $
+begin
+  if auth.uid() is null then raise exception 'Sign in to update inventory'; end if;
+  if quantity_value is null or quantity_value < 0 then raise exception 'Stock quantity must be zero or greater'; end if;
+  update public.listings
+  set stock_quantity = quantity_value, updated_at = now()
+  where id = listing_uuid and seller_id = auth.uid() and status = 'active';
+  if not found then raise exception 'Active listing not found or you do not own it'; end if;
+end;
+$;
+revoke all on function public.seller_update_listing_inventory(uuid,integer) from public;
+grant execute on function public.seller_update_listing_inventory(uuid,integer) to authenticated;
+
 grant select, insert, delete on public.seller_follows to authenticated;
 grant select on public.listing_views to authenticated;
 grant select, update on public.user_notifications to authenticated;
