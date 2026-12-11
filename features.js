@@ -21,9 +21,17 @@ function setup(){
  panel.onsubmit=function(e){e.preventDefault();submit(e.target)};
  document.addEventListener('keydown',function(e){if(e.key==='Escape')panel.classList.remove('open')});
 }
-function open(tab){active=tab;state=read();document.getElementById('ph-panel').classList.add('open');document.querySelectorAll('#ph-tools .tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});render()}
+function open(tab){active=tab;state=read();document.getElementById('ph-panel').classList.add('open');document.querySelectorAll('#ph-tools .tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});render();if(tab==='watch')loadWatched()}
 function frame(title,html){document.getElementById('ph-title').textContent=title;document.getElementById('ph-content').innerHTML=html}
 function options(){return items().map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.title)+' — '+cash(p.priceUGX)+'</option>'}).join('')}
+async function loadWatched(){
+ try{
+  if(!window.PROMORA_GET_PRICE_ALERTS)return;
+  var alerts=await window.PROMORA_GET_PRICE_ALERTS();
+  state.watched=(alerts||[]).map(function(a){return {id:a.listing_id,alertId:a.id,title:a.listings&&a.listings.title||'Listing',price:Number(a.target_price_ugx),active:a.is_active}});
+  save();if(active==='watch')render();
+ }catch(err){console.warn('PROMORA price alerts could not be loaded:',err)}
+}
 function render(){
  var ps=items(),html='';
  if(active==='seller'){
@@ -43,9 +51,18 @@ function render(){
 async function submit(form){
  var d=new FormData(form);
  if(form.id==='ph-seller'){state.drafts.unshift({id:'draft-'+Date.now(),title:d.get('title'),price:Number(d.get('price')),category:d.get('category'),location:d.get('location'),description:d.get('description')});save();render()}
- if(form.id==='ph-watch'){var id=d.get('id'),p=items().find(function(x){return x.id===id}),target=Number(d.get('targetPrice'));if(!p||!Number.isSafeInteger(target)||target<0){alert('Choose a product and enter a valid target price.');return}try{if(window.PROMORA_SAVE_PRICE_ALERT)await window.PROMORA_SAVE_PRICE_ALERT(id,target);if(!state.watched.some(function(w){return w.id===id}))state.watched.push({id:id,title:p.title,price:target});save();render();alert('Price alert saved to your PROMORA account. Automatic notifications are not active yet.')}catch(err){alert(err.message||'Could not save price alert.')}}
+ if(form.id==='ph-watch'){var id=d.get('id'),p=items().find(function(x){return x.id===id}),target=Number(d.get('targetPrice'));if(!p||!Number.isSafeInteger(target)||target<0){alert('Choose a product and enter a valid target price.');return}try{if(!window.PROMORA_SAVE_PRICE_ALERT)throw new Error('Price alerts are unavailable. Refresh and try again.');var saved=await window.PROMORA_SAVE_PRICE_ALERT(id,target);state.watched=state.watched.filter(function(w){return w.id!==id});state.watched.push({id:id,alertId:saved.id,title:p.title,price:target,active:true});save();render();alert('Price alert saved to your PROMORA account. Notifications depend on the alert service being configured.')}catch(err){alert(err.message||'Could not save price alert.')}}
  if(form.id==='ph-delivery'){var a=d.get('from'),b=d.get('to'),base=a===b?5000:Math.max(rates[a]||12000,rates[b]||12000),amount=Math.round(base*Number(d.get('size'))*Number(d.get('speed'))/500)*500;document.getElementById('ph-result').innerHTML='<div class="muted">Estimated delivery charge</div><h2 style="font-size:28px;color:#143278">'+cash(amount)+'</h2><b>'+esc(a)+' → '+esc(b)+'</b><p class="muted">Planning estimate only. Confirm final price and delivery time with the seller or courier before paying.</p>'}
 }
-function action(a,id){if(a==='delete')state.drafts=state.drafts.filter(function(x){return x.id!==id});if(a==='unwatch')state.watched=state.watched.filter(function(x){return x.id!==id});save();render()}
+async function action(a,id){
+ if(a==='delete')state.drafts=state.drafts.filter(function(x){return x.id!==id});
+ if(a==='unwatch'){
+  var watch=state.watched.find(function(x){return x.id===id});
+  try{if(window.PROMORA_DISABLE_PRICE_ALERT)await window.PROMORA_DISABLE_PRICE_ALERT(id);else throw new Error('Price alert service unavailable.')}
+  catch(err){alert(err.message||'Could not remove this price alert.');return}
+  state.watched=state.watched.filter(function(x){return x.id!==id});
+ }
+ save();render()
+}
 document.addEventListener('DOMContentLoaded',setup);if(document.readyState!=='loading')setup();
 })();
