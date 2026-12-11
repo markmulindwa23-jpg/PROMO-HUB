@@ -80,7 +80,7 @@ document.addEventListener("submit", async (event) => {
   }
 }, true);
 
-async function refreshPublicListings() {
+async function restoreFavorites() {\n  try { const user = await authApi.currentUser(); if (!user) return; const ids = await buyerApi.myFavorites(user.id); window.PROMORA_SET_FAVORITES?.(ids); } catch (error) { console.warn("PROMORA favourites could not be restored:", error); }\n}\nwindow.addEventListener("promohub:auth-change", restoreFavorites);\n\nasync function refreshPublicListings() {
   try {
     const db = requireSupabase();
     const rows = await listingsApi.browse({ sort: "newest" });
@@ -116,7 +116,7 @@ async function refreshPublicListings() {
     message("Live adverts could not be loaded. Showing the catalogue preview.", "error");
   }
 }
-refreshPublicListings();
+refreshPublicListings();\nrestoreFavorites();
 
 window.PROMORA_SAVE_PRICE_ALERT = async (listingId, targetPrice) => {
   const user = await authApi.currentUser();
