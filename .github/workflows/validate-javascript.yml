@@ -58,9 +58,9 @@ jobs:
               raise SystemExit('Advert form must require sign-in before opening.')
           migration = Path('supabase/migrations/202612110005_require_login_to_post.sql').read_text(encoding='utf-8')
           for statement in (
-              'revoke insert, update, delete on table public.listings from anon',
-              'revoke insert, update, delete on table public.seller_profiles from anon',
-              'revoke insert, update, delete on table public.listing_images from anon',
+              'revoke insert, update, delete on table public.listings from public, anon',
+              'revoke insert, update, delete on table public.seller_profiles from public, anon',
+              'revoke insert, update, delete on table public.listing_images from public, anon',
               'create policy "seller create pending listing"'
           ):
               if statement not in migration:
