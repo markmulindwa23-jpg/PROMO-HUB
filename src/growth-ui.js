@@ -3,7 +3,7 @@ import { authApi } from "./marketplace-api.js";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 const money = value => "UGX " + Number(value || 0).toLocaleString("en-UG");
-let modal, activeTab = "seller", adminMode = false;
+let modal, activeTab = "seller", adminMode = false, discoverCity = "All Uganda";
 
 function styles() {
   if (document.getElementById("promora-growth-style")) return;
@@ -50,6 +50,7 @@ function ensureModal() {
     if (action) handleAction(action);
   });
   modal.addEventListener("submit", handleSubmit);
+  modal.addEventListener("change", event => { if (event.target.id === "pg-discover-city") { discoverCity = event.target.value; renderTab(); } });
 }
 
 function addLauncher() {
@@ -118,7 +119,7 @@ async function renderTab() {
 async function sellerPanel() {
   const d = await growthApi.getSellerDashboard();
   const profile = d.profile || {};
-  const listingRows = d.listings.map(x => `<tr><td><b>${esc(x.title)}</b><div class="pg-muted">${esc(x.status)}</div></td><td>${money(x.price_ugx)}</td><td>${Number(x.view_count||0).toLocaleString("en-UG")}</td><td>${x.is_promoted?"Promoted":"Standard"}</td></tr>`).join("");
+  const listingRows = d.listings.map(x => `<tr><td><b>${esc(x.title)}</b><div class="pg-muted">${esc(x.status)}</div></td><td>${money(x.price_ugx)}</td><td>${Number(x.stock_quantity||0).toLocaleString("en-UG")}</td><td>${Number(x.view_count||0).toLocaleString("en-UG")}</td><td>${x.is_promoted?"Promoted":"Standard"}</td><td><button class="pg-btn secondary" data-pg-action="inventory" data-id="${esc(x.id)}" data-stock="${Number(x.stock_quantity||0)}">Update stock</button></td></tr>`).join("");
   const questions = d.questions.length ? d.questions.map(q => `<div style="padding:9px 0;border-bottom:1px solid #edf1f7"><b>${esc(q.listings?.title||"Your listing")}</b><p class="pg-muted">${esc(q.question)}</p>${q.product_answers?.length?'<span class="pg-muted">Answered</span>':'<span class="pg-muted">Awaiting your reply</span>'}</div>`).join("") : '<p class="pg-muted">No customer questions yet.</p>';
   return `<div class="pg-grid">
     <div class="pg-card"><div class="pg-muted">Total listing views</div><div class="pg-metric">${d.totalViews.toLocaleString("en-UG")}</div></div>
@@ -199,7 +200,7 @@ async function handleAction(button) {
     if (action === "preview-store") { await openStorefront(id); return; }
     if (action === "follow") { await growthApi.followSeller(id); await openStorefront(id); return; }
     if (action === "unfollow") { await growthApi.unfollowSeller(id); await renderTab(); return; }
-    if (action === "disable-alert") { await growthApi.disablePriceAlert(id); await renderTab(); return; }
+    if (action === "disable-alert") { await growthApi.disablePriceAlert(id); await renderTab(); return; }\n    if (action === "inventory") { const next = prompt("Enter the new stock quantity (0 means out of stock):", button.dataset.stock || "0"); if (next === null) return; await growthApi.updateInventory(id, next); await renderTab(); return; }
     if (action === "read-notification") { await growthApi.markNotificationRead(id); await renderTab(); return; }
     if (action.startsWith("report-")) { const status=action.replace("report-",""); await growthApi.updateReport(id,status); await renderTab(); return; }
     if (action === "suspend-listing") { await growthApi.moderateListing(id,"suspended"); await renderTab(); return; }
