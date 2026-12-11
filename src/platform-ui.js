@@ -98,17 +98,33 @@ async function handleClick(e){
  const action=btn.dataset.action;btn.disabled=true;
  try{
   if(action==="signin"){root.classList.remove("open");window.openAuthModal?.();return;}
-  if(action==="subscribe"){const r=await platformApi.requestSubscription(btn.dataset.id);toast("Subscription request created. Payment awaits PROMORA verification.");}
-  if(action==="advertise"){const id=document.getElementById("ph-listing").value, pack=document.getElementById("ph-package").value;if(!id)throw new Error("Choose an approved listing first.");await platformApi.requestAdvertising(id,pack);toast("Advertising request created. Payment awaits PROMORA verification.");}
+  if(action==="subscribe"){const r=await platformApi.requestSubscription(btn.dataset.id);window.location.assign(r.checkoutUrl);return;}
+  if(action==="advertise"){const id=document.getElementById("ph-listing").value, pack=document.getElementById("ph-package").value;if(!id)throw new Error("Choose an approved listing first.");const r=await platformApi.requestAdvertising(id,pack);window.location.assign(r.checkoutUrl);return;}
   if(action==="answer-question"){const answer=window.prompt("Write your answer to this customer:");if(answer&&answer.trim().length>=2){await platformApi.answerQuestion(btn.dataset.id,answer.trim());toast("Your answer was sent.");await openHub();}return;}
   if(action==="admin-load"){await loadAdmin();return;}
   if(action==="moderate"){await platformApi.moderateListing(btn.dataset.id,btn.dataset.status);toast("Listing status updated.");await loadAdmin();}
   if(action==="verify-seller"){await platformApi.verifySeller(btn.dataset.id,btn.dataset.status);toast("Seller verification updated.");await loadAdmin();}
   if(action==="verify-payment"){const ref=window.prompt("Enter the external payment reference (optional):")||"";await platformApi.verifyPayment(btn.dataset.id,ref);toast("Platform payment verified and service activated.");await loadAdmin();}
   if(action==="save-plan"){if(!document.getElementById("ph-plan-id").value.trim()||!document.getElementById("ph-plan-name").value.trim()||Number(document.getElementById("ph-plan-price").value)<=0||Number(document.getElementById("ph-plan-days").value)<=0)throw new Error("Enter a plan ID, name, positive UGX price and duration.");await platformApi.savePlan({id:document.getElementById("ph-plan-id").value.trim(),name:document.getElementById("ph-plan-name").value.trim(),price_ugx:document.getElementById("ph-plan-price").value,duration_days:document.getElementById("ph-plan-days").value,listing_limit:document.getElementById("ph-plan-limit").value,description:document.getElementById("ph-plan-desc").value});toast("Subscription plan saved.");}
-  if(action==="subscribe"||action==="advertise"){await openHub();}
  }catch(err){toast(err.message||"Action could not be completed.");}
  finally{btn.disabled=false;}
+}
+
+async function handleFlutterwaveReturn(){
+ const params=new URLSearchParams(window.location.search);
+ if(params.get("payment")!=="flutterwave")return;
+ const status=params.get("status")||"";
+ const txRef=params.get("tx_ref")||"";
+ const transactionId=params.get("transaction_id")||"";
+ params.delete("payment");params.delete("status");params.delete("tx_ref");params.delete("transaction_id");
+ const clean=window.location.pathname+(params.toString()?"?"+params.toString():"")+window.location.hash;
+ window.history.replaceState({},document.title,clean);
+ if(status!=="successful"||!txRef||!transactionId){toast("Flutterwave checkout was not completed. No PROMORA service has been activated.");return;}
+ try{
+  const result=await platformApi.verifyFlutterwave(txRef,transactionId);
+  toast(result.alreadyProcessed?"Payment already confirmed.":"Payment confirmed. Your PROMORA service is now active.");
+  await openHub();
+ }catch(error){toast(error.message||"Payment confirmation is pending. Please refresh Business Centre shortly.");}
 }
 window.openPromoraBusinessCentre = openHub;
 document.addEventListener("DOMContentLoaded",addLauncher);
