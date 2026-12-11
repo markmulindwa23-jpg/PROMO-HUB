@@ -1,6 +1,12 @@
 # PROMORA upgrade test plan
 
-Run these checks on the Cloudflare Pages Preview for `promora-platform-upgrade` after applying Supabase migrations 0001–0004 in order on a non-production/test project first.
+Run these checks on the Cloudflare Pages Preview for `promora-platform-upgrade` after applying Supabase migrations 0001–0005 in order on a non-production/test project first.
+
+## Authentication and posting
+- Browse the marketplace while signed out.
+- Try every visible Post Advert entry while signed out; it must open sign-in/register and must not expose a working submission form.
+- Try a direct anonymous insert into listings, seller_profiles and listing_images; Supabase must reject it.
+- Sign in, post a listing, upload an image, and confirm the new listing is pending moderation.
 
 ## Marketplace
 - Confirm only active Supabase listings appear; when Supabase is unavailable, the UI must not show sample catalogue items as live.
