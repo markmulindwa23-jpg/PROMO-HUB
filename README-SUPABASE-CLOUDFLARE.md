@@ -28,6 +28,7 @@ Apply migrations in order in Supabase SQL Editor:
 2. `supabase/migrations/202612110002_promora_revenue_model.sql`
 3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`
 4. `supabase/migrations/202612110004_promora_growth_features.sql`
+5. `supabase/migrations/202612110005_require_login_to_post.sql`
 
 The second migration:
 - Adds seller subscription plans and subscription history.
@@ -66,7 +67,7 @@ The checkout offers card and Uganda Mobile Money where enabled on the merchant a
 
 ## Current interface
 - Supabase Auth sign-in and registration.
-- Seller advert submission to Supabase, pending moderation.
+- Seller advert submission to Supabase, pending moderation; both the interface and Supabase permissions require an authenticated account before a listing can be published.
 - Optional seller WhatsApp/phone contact and listing image upload.
 - Seller subscriptions and advertising request centre.
 - Admin listing moderation, seller verification, plan management and manual payment verification.
@@ -87,6 +88,7 @@ Keep the existing production branch `supabase-cloudflare-foundation` untouched u
 - Confirm `listing-images` bucket and seller-folder policies.
 - Register an admin account and assign the admin role with SQL.
 - Add seller subscription plans.
+- Test that a signed-out visitor can browse but cannot open or submit the advert form; after signing in, advert submission and image upload work. Also verify anonymous API inserts into listings, seller_profiles and listing_images are denied.
 - Test registration, advert submission, image upload, approval, subscription request and payment verification.
 - Complete Flutterwave merchant onboarding and configure encrypted Cloudflare secrets before enabling automated platform payments.
 - Verify all catalogue cards load live active listings rather than demo data.
