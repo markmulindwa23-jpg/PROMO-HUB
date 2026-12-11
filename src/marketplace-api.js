@@ -72,6 +72,14 @@ export const buyerApi = {
     if (error) throw error;
     return data;
   },
+  async addReview({ listingId, reviewerId, sellerId, rating, reviewText }) {
+    const { data, error } = await requireSupabase().from("reviews").insert({
+      listing_id: listingId, reviewer_id: reviewerId, seller_id: sellerId,
+      rating: Number(rating), review_text: reviewText || null
+    }).select().single();
+    if (error) throw error;
+    return data;
+  },
   async askQuestion(listingId, askerId, question) {
     const { data, error } = await requireSupabase().from("product_questions")
       .insert({ listing_id: listingId, asker_id: askerId, question }).select().single();
