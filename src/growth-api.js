@@ -124,8 +124,11 @@ export const growthApi = {
   },
 
   async recordView(listingId) {
+    const key = "promora-view-" + listingId;
+    try { if (sessionStorage.getItem(key)) return; } catch {}
     const { error } = await db().rpc("record_listing_view", { listing_uuid: listingId });
     if (error) throw error;
+    try { sessionStorage.setItem(key, "1"); } catch {}
   },
   async reportListing(listingId, reason, details = "") {
     const user = await authApi.currentUser();
