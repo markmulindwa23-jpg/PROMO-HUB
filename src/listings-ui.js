@@ -79,3 +79,41 @@ document.addEventListener("submit", async (event) => {
     if (button) { button.disabled = false; button.textContent = "Publish Advert"; }
   }
 }, true);
+
+async function refreshPublicListings() {
+  try {
+    const db = requireSupabase();
+    const rows = await listingsApi.browse({ sort: "newest" });
+    const sellerIds = [...new Set(rows.map(x => x.seller_id))];
+    const sellerResult = sellerIds.length
+      ? await db.from("seller_profiles").select("user_id,business_name,phone,verification_status").in("user_id", sellerIds)
+      : { data: [], error: null };
+    if (sellerResult.error) throw sellerResult.error;
+    const sellerMap = new Map((sellerResult.data || []).map(x => [x.user_id, x]));
+    const mapped = rows.map(row => {
+      const seller = sellerMap.get(row.seller_id) || {};
+      const imagePath = (row.listing_images || []).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))[0]?.storage_path;
+      const image = imagePath ? db.storage.from("listing-images").getPublicUrl(imagePath).data.publicUrl : "https://placehold.co/500x400/142B52/FFFFFF?text=PROMORA";
+      return {
+        id: row.id, title: row.title, category: row.category_id || "all",
+        badgeText: row.is_promoted ? "PROMOTED" : "LISTED",
+        badgeStyle: row.is_promoted ? "bg-orange-500 text-white" : "bg-slate-700 text-white",
+        sellerBadge: seller.verification_status === "verified" ? "Verified Seller" : "",
+        sellerName: seller.business_name || "PROMORA Seller",
+        sellerPhone: seller.phone || "",
+        sellerVerified: seller.verification_status === "verified",
+        deliveryNote: row.delivery_note || "", rating: 0,
+        location: [row.area,row.city].filter(Boolean).join(", "),
+        priceUGX: Number(row.price_ugx), oldPriceUGX: row.old_price_ugx ? Number(row.old_price_ugx) : null,
+        extraTag: "", isPromoted: !!row.is_promoted, status: "Active",
+        image, fallback: "https://placehold.co/500x400/142B52/FFFFFF?text=PROMORA",
+        description: row.description || ""
+      };
+    });
+    window.PROMORA_SET_LIVE_LISTINGS?.(mapped);
+  } catch (error) {
+    console.warn("PROMORA live listings could not be loaded:", error);
+    message("Live adverts could not be loaded. Showing the catalogue preview.", "error");
+  }
+}
+refreshPublicListings();
