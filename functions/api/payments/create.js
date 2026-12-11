@@ -3,7 +3,7 @@ import { dbRequest, envValue, json, requireUser } from "../../_lib/payments.js";
 export async function onRequestPost({ request, env }) {
   try {
     const user = await requireUser(request, env);
-    const input = await request.json();
+    if (!user.email) return json({ error: "Add an email address to your account before making a payment." }, 400);\n    if (!envValue(env, "FLW_SECRET_KEY")) throw new Error("Payment service is not configured: missing Flutterwave secret key.");\n    const input = await request.json();
     const purpose = input?.purpose;
     if (!["subscription", "advertising"].includes(purpose)) return json({ error: "Unsupported payment purpose." }, 400);
 
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
     const payment = paymentRows?.[0];
     if (!payment) throw new Error("Could not create the platform payment record.");
 
-    const origin = envValue(env, "APP_URL") || new URL(request.url).origin;
+    const origin = (envValue(env, "APP_URL") || new URL(request.url).origin).replace(/\\/+$/, "");
     const flwResponse = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
       headers: { authorization: "Bearer " + envValue(env, "FLW_SECRET_KEY"), "content-type": "application/json" },
