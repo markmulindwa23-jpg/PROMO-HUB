@@ -1,386 +1,1000 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Promo Hub</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROMO-HUB — Uganda's Marketplace &amp; Ads</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-primary: #143278;
+      --navy-dark: #10265C;
+      --amber-primary: #F59E0B;
+      --amber-hover: #D97706;
+      --coral-promo: #F04E23;
+      --bg-page: #F4F6FA;
+      --card-radius: 10px;
+      --site-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-<style>
-/* ===================== BODY ===================== */
-body{
-  font-family:Arial;
-  margin:0;
-  background:#f4f4f4;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-/* ===================== HEADER ===================== */
-header{
-  background:#071f3e;
-  color:white;
-  padding:15px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
+    body {
+      font-family: var(--site-font);
+      background-color: var(--bg-page);
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
 
-header h1{
-  color:#ff9900;
-}
+    /* Fine-line 1.35px category icon consistency */
+    .cat-line-icon {
+      width: 24px;
+      height: 24px;
+      stroke: #475569;
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      transition: stroke 0.18s ease, transform 0.18s ease;
+    }
 
-/* ===================== MENU ===================== */
-.menu{
-  background:#232f3e;
-  color:white;
-  padding:10px;
-  display:flex;
-  gap:20px;
-}
+    .cat-strip-item:hover .cat-line-icon,
+    .cat-strip-item.active .cat-line-icon,
+    .sidebar-cat-item:hover .cat-line-icon,
+    .sidebar-cat-item.active .cat-line-icon {
+      stroke: var(--navy-primary);
+    }
 
-.menu span{
-  cursor:pointer;
-}
+    /* Dynamic radius binding for cards & banners */
+    .dynamic-card-radius {
+      border-radius: var(--card-radius) !important;
+    }
 
-/* ===================== HERO ===================== */
-.hero{
-  background:#ff9900;
-  color:white;
-  text-align:center;
-  padding:50px;
-}
+    /* Hero diagonal gold ribbon & photo collage */
+    .hero-diagonal-overlay {
+      background: linear-gradient(108deg, var(--navy-primary) 0%, var(--navy-primary) 47%, var(--amber-primary) 47.2%, var(--amber-primary) 50.2%, rgba(20, 50, 120, 0.12) 50.4%, transparent 100%);
+    }
 
-.hero h1{
-  animation:welcome 3s infinite alternate;
-}
+    .promo-local-overlay {
+      background: linear-gradient(105deg, var(--navy-primary) 0%, var(--navy-primary) 54%, var(--amber-primary) 54.4%, var(--amber-primary) 58.2%, rgba(20, 50, 120, 0.08) 58.6%, transparent 100%);
+    }
 
-@keyframes welcome{
-  0%{transform:scale(1);}
-  100%{transform:scale(1.1);}
-}
+    .promo-coral-bg {
+      background: linear-gradient(135deg, var(--coral-promo) 0%, #EA580C 60%, #F59E0B 100%);
+    }
 
-/* ===================== FORM ===================== */
-.form{
-  background:white;
-  padding:20px;
-  margin:20px;
-  border-radius:8px;
-}
+    /* Hide scrollbars cleanly where horizontal scrolling occurs on small screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
 
-input,textarea,select{
-  width:100%;
-  padding:8px;
-  margin:6px 0;
-  box-sizing: border-box;
-}
+    .product-card {
+      border-radius: var(--card-radius);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+      border-color: #CBD5E1;
+    }
 
-button{
-  padding:10px;
-  background:#ffd814;
-  border:none;
-  cursor:pointer;
-  width: 100%;
-  font-weight: bold;
-}
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalIn 0.18s ease-out forwards;
+    }
 
-/* ===================== ADS GRID ===================== */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:20px;
-  padding:20px;
-}
-
-.card{
-  background:white;
-  padding:15px;
-  border-radius:8px;
-  box-shadow:0 2px 5px rgba(0,0,0,0.2);
-  transition:0.3s;
-}
-
-.card:hover{
-  transform:scale(1.03);
-}
-
-.card img{
-  width:100%;
-  height:150px;
-  object-fit:cover;
-}
-
-.price{
-  color:#b12704;
-  font-weight:bold;
-}
-
-.section{
-  display:none;
-}
-</style>
+    /* Admin Studio custom scrollbar */
+    .admin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .admin-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+  </style>
 </head>
+<body class="min-h-screen flex flex-col">
 
-<body>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-<header>
-  <h1>Promo Hub</h1>
-  <div>
-    <input id="searchBox" placeholder="Search ads" style="width:auto;">
-    <button onclick="searchAds()" style="width:auto;">Search</button>
+  <!-- 1. TOP DARK NAVY UTILITY BAR -->
+  <div id="top-utility-bar" style="background-color: var(--navy-dark);" class="text-white text-[12px]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
+      <div class="flex items-center gap-3 text-blue-100/90">
+        <span class="hidden sm:inline">Welcome to Uganda's Trusted Commercial Marketplace</span>
+        <span id="admin-live-status-pill" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10.5px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Admin Customization Active
+        </span>
+      </div>
+      <div class="flex items-center gap-4 ml-auto">
+        <!-- Admin Studio Trigger Button -->
+        <button
+          type="button"
+          onclick="openAdminStudio('overview')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-semibold transition-colors cursor-pointer"
+          title="Open Admin Appearance Customizer & Activity Monitor"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span>Admin Studio</span>
+        </button>
+
+        <button type="button" onclick="openHelpModal()" class="inline-flex items-center gap-1.5 text-white/90 hover:text-white transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 14v-3a8 8 0 1 1 16 0v3"/>
+            <rect x="2" y="13" width="4" height="6" rx="1.5"/>
+            <rect x="18" y="13" width="4" height="6" rx="1.5"/>
+            <path d="M18 19a3 3 0 0 1-3 3h-3"/>
+          </svg>
+          <span>Help &amp; Support</span>
+        </button>
+
+        <div class="relative">
+          <button type="button" onclick="toggleCityDropdown(event)" class="inline-flex items-center gap-1 text-white/95 hover:text-white font-medium transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+            <span id="selected-city-label">Kampala, UG</span>
+            <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+
+          <!-- City Switcher Dropdown -->
+          <div id="city-dropdown" class="hidden absolute right-0 mt-1.5 w-44 bg-white text-slate-800 rounded-lg shadow-lg border border-slate-200 py-1 z-50">
+            <button type="button" onclick="setSelectedCity('All Uganda')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">All Uganda</button>
+            <button type="button" onclick="setSelectedCity('Kampala, UG')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Kampala, UG</button>
+            <button type="button" onclick="setSelectedCity('Nakasero')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Nakasero, Kampala</button>
+            <button type="button" onclick="setSelectedCity('Wandegeya')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Wandegeya, Kampala</button>
+            <button type="button" onclick="setSelectedCity('Entebbe')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Entebbe</button>
+            <button type="button" onclick="setSelectedCity('Jinja')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Jinja</button>
+            <button type="button" onclick="setSelectedCity('Mbarara')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Mbarara</button>
+            <button type="button" onclick="setSelectedCity('Gulu')" class="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-100 font-medium cursor-pointer">Gulu</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</header>
 
-<div class="menu">
-  <span onclick="showSection('home')">Home</span>
-  <span id="nav-login" onclick="showSection('login')">Login</span>
-  <span id="nav-signup" onclick="showSection('signup')">Sign Up</span>
-  <span id="nav-post" onclick="showSection('placeAd')">Place Your Ad</span>
-  <span onclick="showSection('about')">About</span>
-  <span onclick="logout()">Logout</span>
-</div>
+  <!-- 2. MAIN WHITE HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 lg:gap-5">
+      <!-- PROMO-HUB Brand Logo (Customizable via Admin Studio) -->
+      <a href="#top" onclick="resetStorefrontFilters(event)" class="flex items-center gap-2.5 shrink-0 group">
+        <div id="brand-logo-mark" class="shrink-0 flex items-center justify-center">
+          <!-- Default Interlocking Navy/Gold Emblem -->
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5 10L15 20L5 30V23.5L8.5 20L5 16.5V10Z" fill="#143278"/>
+            <path d="M35 10L25 20L35 30V23.5L31.5 20L35 16.5V10Z" fill="#143278"/>
+            <path d="M10 5L20 15L30 5H23.5L20 8.5L16.5 5H10Z" fill="#F59E0B"/>
+            <path d="M10 35L20 25L30 35H23.5L20 31.5L16.5 35H10Z" fill="#F59E0B"/>
+            <rect x="16.5" y="16.5" width="7" height="7" rx="1.5" transform="rotate(45 20 20)" fill="#143278"/>
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span id="brand-title-text" style="color: var(--navy-primary);" class="font-extrabold text-[22px] tracking-tight">PROMO-HUB</span>
+          <span id="brand-tagline-text" class="text-[10.5px] font-medium text-slate-500 mt-0.5">Uganda's Marketplace &amp; Ads</span>
+        </div>
+      </a>
 
-<div id="home" class="section" style="display:block">
-  <div class="hero">
-    <h1>Welcome to Promo Hub</h1>
-    <p>Advertise Cars • Food • Hostels • Businesses</p>
+      <!-- Unified Search Bar -->
+      <form onsubmit="handleSearchSubmit(event)" class="order-3 lg:order-2 w-full lg:flex-1 max-w-[740px]">
+        <div class="flex items-stretch h-[42px] rounded-[7px] border border-slate-300 bg-white focus-within:border-[#143278] focus-within:ring-2 focus-within:ring-[#143278]/15 transition-all overflow-hidden">
+          <!-- Category Select Inside Search Bar -->
+          <div class="hidden sm:flex items-center border-r border-slate-200 bg-white px-3">
+            <select
+              id="header-search-category"
+              onchange="selectCategoryFilter(this.value)"
+              class="text-[13px] font-medium text-slate-700 bg-transparent focus:outline-none cursor-pointer pr-1"
+              aria-label="Search category"
+            >
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+
+          <!-- Search Input -->
+          <input
+            id="header-search-input"
+            type="text"
+            placeholder="What are you looking for? Search 1,200,000+ items in Uganda..."
+            class="flex-1 px-3.5 text-[13px] text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none"
+            aria-label="Search items in Uganda"
+          />
+
+          <!-- Amber Search Button -->
+          <button
+            type="submit"
+            style="background-color: var(--amber-primary);"
+            class="px-5 hover:opacity-95 text-slate-950 font-semibold text-[13.5px] inline-flex items-center gap-2 transition-opacity cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 stroke-[2.2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <span>Search</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Header Right Actions: Favorites, Cart / Saved, Sign In / Register, Post an Ad -->
+      <div class="order-2 lg:order-3 flex items-center gap-3 sm:gap-4 shrink-0">
+        <!-- Favorites -->
+        <button
+          type="button"
+          onclick="openDrawer('favorites')"
+          class="flex flex-col items-center justify-center text-slate-700 hover:text-[#143278] transition-colors cursor-pointer relative group"
+        >
+          <div class="relative">
+            <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 20.5s-7-4.5-9-8.8C1.3 8 3.6 4.5 7.2 4.5c2.1 0 3.8 1.1 4.8 2.7 1-1.6 2.7-2.7 4.8-2.7 3.6 0 5.9 3.5 4.2 7.2-2 4.3-9 8.8-9 8.8z"/>
+            </svg>
+            <span id="fav-count-pill" class="hidden absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#143278] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[11px] font-medium mt-0.5">Favorites</span>
+        </button>
+
+        <!-- Cart / Saved with Red Notification Badge -->
+        <button
+          type="button"
+          onclick="openDrawer('cart')"
+          class="flex flex-col items-center justify-center text-slate-700 hover:text-[#143278] transition-colors cursor-pointer relative"
+        >
+          <div class="relative">
+            <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="cart-badge-count" class="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">3</span>
+          </div>
+          <span class="text-[11px] font-medium mt-0.5">Cart / Saved</span>
+        </button>
+
+        <!-- Sign In / Register -->
+        <button
+          type="button"
+          onclick="openAuthModal()"
+          class="flex flex-col items-center justify-center text-slate-700 hover:text-[#143278] transition-colors cursor-pointer"
+        >
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+          <span id="account-nav-label" class="text-[11px] font-medium mt-0.5 whitespace-nowrap">Sign In / Register</span>
+        </button>
+
+        <!-- Post an Ad CTA Button -->
+        <button
+          type="button"
+          onclick="openPostAdModal()"
+          style="background-color: var(--amber-primary);"
+          class="px-4 py-2.5 rounded-[7px] hover:opacity-95 text-slate-950 font-bold text-[13px] transition-opacity shadow-xs cursor-pointer whitespace-nowrap"
+        >
+          Post an Ad
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. HORIZONTAL CATEGORY ICON STRIP -->
+    <div id="horizontal-category-strip" class="border-t border-slate-100 bg-white relative">
+      <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-3 overflow-x-auto no-scrollbar">
+        <!-- All Categories Pill Button -->
+        <button
+          type="button"
+          id="all-categories-btn"
+          onclick="toggleAllCategoriesFlyout(event)"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[7px] border border-slate-300 bg-white hover:border-[#143278] text-slate-800 text-[12.5px] font-semibold shrink-0 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <span>All Categories</span>
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+
+        <!-- Fine-Line Monochrome Category Icons Strip -->
+        <div id="top-category-strip" class="flex items-center justify-between flex-1 gap-2 min-w-max"></div>
+      </div>
+
+      <!-- All Categories Mega-Flyout -->
+      <div id="all-categories-flyout" class="hidden absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-xl z-40">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-5">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <span class="font-bold text-sm text-slate-900">Browse All Ugandan Categories</span>
+            <button type="button" onclick="closeAllCategoriesFlyout()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer">Close &times;</button>
+          </div>
+          <div id="flyout-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4. MAIN PAGE CONTAINER -->
+  <main id="top" class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 pt-4 pb-12">
+
+    <!-- 3-COLUMN BENTO HERO SECTION -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- LEFT COLUMN: Vertical Category Directory Sidebar (2 cols on lg) -->
+      <aside id="left-category-sidebar-wrap" class="hidden lg:flex lg:col-span-2 bg-white dynamic-card-radius border border-slate-200/90 py-2 flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div id="left-category-sidebar" class="flex flex-col divide-y divide-slate-50"></div>
+      </aside>
+
+      <!-- CENTER COLUMN: Main Promotional Hero Banner (7 cols on lg) -->
+      <div id="main-hero-col" class="lg:col-span-7 relative dynamic-card-radius overflow-hidden border border-slate-200/80 min-h-[310px] sm:min-h-[348px] bg-[#143278] shadow-[0_2px_6px_rgba(15,23,42,0.06)] flex">
+        <!-- Right-Side 3-Photo Retail Collage Grid -->
+        <div class="absolute inset-y-0 right-0 w-full sm:w-[58%] grid grid-cols-2 grid-rows-2 gap-1.5 p-2 bg-[#F8FAFC]">
+          <div class="row-span-2 relative overflow-hidden rounded-[6px] bg-amber-100">
+            <img
+              id="hero-img-1"
+              src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80"
+              alt="Shopper in Kampala retail store"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/400x500/143278/F59E0B?text=Uganda+Shopping'"
+            />
+          </div>
+          <div class="relative overflow-hidden rounded-[6px] bg-emerald-100">
+            <img
+              id="hero-img-2"
+              src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=500&q=80"
+              alt="Fresh Ugandan produce market vendor"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/400x250/047857/FFFFFF?text=Fresh+Produce'"
+            />
+          </div>
+          <div class="relative overflow-hidden rounded-[6px] bg-slate-100">
+            <img
+              id="hero-img-3"
+              src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=500&q=80"
+              alt="Electronics and appliances deals"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/400x250/1E293B/F59E0B?text=Electronics+Deals'"
+            />
+          </div>
+        </div>
+
+        <!-- Deep Navy + Diagonal Gold Ribbon Overlay -->
+        <div class="relative z-10 w-full hero-diagonal-overlay p-6 sm:p-8 flex flex-col justify-between">
+          <div class="max-w-[330px] sm:max-w-[360px]">
+            <h1 id="hero-headline-main" class="text-white font-extrabold text-[25px] sm:text-[31px] leading-[1.14] tracking-tight">
+              BIG UGANDA<br />
+              SHOPPING FESTIVAL —<br />
+              <span id="hero-headline-highlight" style="color: var(--amber-primary);">Up to 40% Off!</span>
+            </h1>
+            <p id="hero-subtitle-text" class="text-blue-100/95 text-[12.5px] sm:text-[13px] leading-relaxed mt-3 font-normal">
+              Trusted Ugandan Sellers &bull; Fast Delivery across<br class="hidden sm:inline" />
+              Kampala, Entebbe, Jinja, Mbarara &amp; Gulu
+            </p>
+
+            <!-- Hero CTA Buttons -->
+            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                id="hero-primary-btn"
+                type="button"
+                onclick="scrollToHotDeals()"
+                style="background-color: var(--amber-primary);"
+                class="px-4 py-2.5 rounded-[7px] hover:opacity-95 text-slate-950 font-bold text-[12.5px] transition-opacity shadow-xs cursor-pointer"
+              >
+                Browse Deals
+              </button>
+              <button
+                id="hero-secondary-btn"
+                type="button"
+                onclick="openPostAdModal()"
+                class="px-4 py-2.5 rounded-[7px] bg-white/10 hover:bg-white/20 text-white border border-white/55 font-semibold text-[12.5px] transition-colors cursor-pointer"
+              >
+                Post Free Advert
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Carousel Pagination Dots -->
+          <div id="hero-carousel-dots" class="flex items-center justify-center gap-1.5 mt-4"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Two Stacked Promotional Cards (3 cols on lg) -->
+      <div id="right-promo-col" class="lg:col-span-3 flex flex-col gap-4">
+        <!-- Top Right Card: Uganda Made / Buy Local -->
+        <div class="relative flex-1 min-h-[164px] dynamic-card-radius overflow-hidden border border-slate-200/80 bg-[#143278] shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+          <img
+            src="https://images.unsplash.com/photo-1590779033100-9f60a05a013d?auto=format&fit=crop&w=500&q=80"
+            alt="Ugandan artisan and local market vendor"
+            class="absolute inset-y-0 right-0 w-[55%] h-full object-cover"
+            onerror="this.src='https://placehold.co/300x200/143278/F59E0B?text=Uganda+Made'"
+          />
+          <div class="relative z-10 h-full promo-local-overlay p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <h2 id="promo1-title" class="text-white font-bold text-[17px] leading-snug">
+                Uganda Made<br />Buy Local
+              </h2>
+              <p id="promo1-subtitle" class="text-blue-100/90 text-[11.5px] mt-1">Buy Local Near Sellers</p>
+            </div>
+            <div>
+              <button
+                id="promo1-btn"
+                type="button"
+                onclick="filterByBadgeOrCategory('Local Artisan')"
+                class="px-3.5 py-1.5 rounded-[6px] bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] shadow-xs transition-colors cursor-pointer"
+              >
+                Shop Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Right Card: Super Prices - UGX Deals of the Day -->
+        <div class="relative flex-1 min-h-[164px] dynamic-card-radius overflow-hidden promo-coral-bg p-4 sm:p-5 flex flex-col justify-between shadow-[0_1px_3px_rgba(240,78,35,0.2)]">
+          <div class="relative z-10 max-w-[175px]">
+            <h2 id="promo2-title" class="text-white font-extrabold text-[17px] leading-snug">
+              Super Prices -<br />UGX Deals of<br />the Day
+            </h2>
+          </div>
+          <div class="relative z-10">
+            <button
+              id="promo2-btn"
+              type="button"
+              onclick="filterByHotDeals()"
+              class="px-3.5 py-1.5 rounded-[6px] bg-white hover:bg-slate-100 text-slate-900 font-bold text-[11.5px] shadow-xs transition-colors cursor-pointer"
+            >
+              Shop Now
+            </button>
+          </div>
+
+          <!-- Decorative Gold % Price Tag & Coins Vector -->
+          <svg class="absolute right-3 bottom-2 w-24 h-24 pointer-events-none" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="26" cy="84" rx="11" ry="6" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
+            <ellipse cx="26" cy="80" rx="11" ry="6" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+            <g transform="rotate(-12 62 56)">
+              <path d="M40 28L62 16L86 28V78C86 82.4 82.4 86 78 86H48C43.6 86 40 82.4 40 78V28Z" fill="#FACC15" stroke="#EA580C" stroke-width="2"/>
+              <circle cx="63" cy="30" r="4" fill="#F04E23"/>
+              <path d="M63 26C63 18 72 13 80 15" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+              <text x="63" y="66" text-anchor="middle" fill="#EA580C" font-size="24" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">%</text>
+            </g>
+            <circle cx="88" cy="78" r="9" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROMOTED LISTINGS / HOT DEALS SECTION -->
+    <section id="hot-deals-section" class="mt-7">
+      <!-- Section Header Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-3">
+          <h2 id="section-heading-title" class="font-extrabold text-[18px] sm:text-[19px] text-slate-900 tracking-tight">
+            Promoted Listings / Hot Deals
+          </h2>
+          <span id="active-filter-chip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#143278]/10 text-[#143278] text-xs font-semibold">
+            <span id="active-filter-text">Filtered</span>
+            <button type="button" onclick="resetStorefrontFilters()" class="hover:text-red-600 font-bold cursor-pointer">&times;</button>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <select
+            id="sort-listings-select"
+            onchange="handleSortListings(this.value)"
+            class="text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#143278] cursor-pointer"
+            aria-label="Sort listings"
+          >
+            <option value="promoted">Sort: Promoted First</option>
+            <option value="price-asc">Price: Low to High (UGX)</option>
+            <option value="price-desc">Price: High to Low (UGX)</option>
+          </select>
+
+          <button
+            type="button"
+            onclick="resetStorefrontFilters()"
+            style="color: var(--navy-primary);"
+            class="inline-flex items-center gap-1 text-[13px] font-bold hover:underline cursor-pointer"
+          >
+            <span>Show All</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Column Product Cards Grid -->
+      <div class="relative">
+        <div id="promoted-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+
+        <!-- Floating Right Carousel Chevron -->
+        <button
+          type="button"
+          onclick="cycleProductHighlight()"
+          class="hidden xl:flex absolute -right-3.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-slate-700 hover:text-[#143278] hover:border-slate-300 transition-all cursor-pointer z-10"
+          title="Next deals"
+          aria-label="Next deals"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Empty Search Results Fallback -->
+      <div id="no-results-box" class="hidden bg-white dynamic-card-radius border border-slate-200 p-8 text-center mt-3">
+        <p class="font-bold text-sm text-slate-800">No items match your current search or filter.</p>
+        <p class="text-xs text-slate-500 mt-1">Try searching another keyword or reset filters to view all Ugandan listings.</p>
+        <button
+          type="button"
+          onclick="resetStorefrontFilters()"
+          style="background-color: var(--navy-primary);"
+          class="mt-3 px-4 py-2 rounded-md text-white text-xs font-semibold cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. COMPACT COMMERCIAL FOOTER -->
+  <footer class="bg-white border-t border-slate-200 text-slate-600 text-xs">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span id="footer-brand-name" style="color: var(--navy-primary);" class="font-extrabold text-sm">PROMO-HUB</span>
+        <span class="text-slate-300">|</span>
+        <span>Uganda's Online Marketplace &amp; Advertising Platform (UGX)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" onclick="openAdminStudio('overview')" class="font-semibold text-[#143278] hover:underline cursor-pointer">Admin Dashboard</button>
+        <button type="button" onclick="openPostAdModal()" class="hover:text-[#143278] font-medium cursor-pointer">Post an Ad</button>
+        <button type="button" onclick="openHelpModal()" class="hover:text-[#143278] font-medium cursor-pointer">Help &amp; Support</button>
+        <span class="text-slate-400">&copy; 2026 PROMO-HUB Uganda</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SLIDE-OVER DRAWER FOR CART / SAVED & FAVORITES -->
+  <div id="side-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/45 flex justify-end" onclick="closeDrawer()">
+    <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-modal" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="drawer-title" class="font-bold text-base text-slate-900">Cart / Saved Items</h3>
+        <button type="button" onclick="closeDrawer()" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
+      </div>
+      <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div id="drawer-footer" class="p-5 border-t border-slate-200 bg-slate-50"></div>
+    </div>
   </div>
-  <div id="ads" class="grid"></div>
-</div>
 
-<div id="signup" class="section">
-  <div class="form">
-    <h2>Create an Account</h2>
-    <input id="newName" placeholder="Full Name">
-    <input id="newUser" placeholder="Username">
-    <input id="newPass" type="password" placeholder="Password">
-    <input id="confirmPass" type="password" placeholder="Confirm Password">
-    <button type="button" onclick="register()">Sign Up</button>
-    <p style="text-align:center">Already have an account? <a href="#" onclick="showSection('login')">Login</a></p>
+  <!-- STOREFRONT MODAL BACKDROP (Listing Details, Post Ad, Sign In, Help) -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4 overflow-y-auto" onclick="closeModal()">
+    <div id="modal-content" class="w-full max-w-lg bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden animate-modal" onclick="event.stopPropagation()"></div>
   </div>
-</div>
 
-<div id="login" class="section">
-  <div class="form">
-    <h2>Login</h2>
-    <input id="user" placeholder="Username">
-    <input id="pass" type="password" placeholder="Password">
-    <label><input type="checkbox" id="rememberMe" style="width:auto;"> Remember Me</label>
-    <button type="button" onclick="login()">Login</button>
+  <!-- =========================================================================
+       ADMIN CONTROL CENTER & LIVE ACTIVITY MONITORING STUDIO OVERLAY
+       ========================================================================= -->
+  <div id="admin-studio-overlay" class="hidden fixed inset-0 z-[80] bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[1340px] h-full sm:h-[92vh] bg-slate-50 sm:rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-modal">
+      
+      <!-- Admin Top Bar -->
+      <div style="background-color: var(--navy-dark);" class="px-4 sm:px-6 py-3.5 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-xs">
+            PH
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">PROMO-HUB Admin Studio &amp; Monitor</h2>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase">Live Sync</span>
+            </div>
+            <p class="text-[11px] text-blue-200">Control Brand Logo, Storefront Theme, Hero Banners, Listings &amp; Real-Time Activity</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="resetAdminDefaults()"
+            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Reset Site Defaults
+          </button>
+          <button
+            type="button"
+            onclick="closeAdminStudio()"
+            class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-colors cursor-pointer"
+          >
+            Preview Storefront &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Workspace Body: Sidebar Navigation + Content Pane -->
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <!-- Admin Navigation Rail -->
+        <aside class="w-full md:w-60 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button
+            type="button"
+            data-admin-tab="overview"
+            onclick="switchAdminTab('overview')"
+            class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer bg-[#143278] text-white"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Activity Monitor</span>
+          </button>
+
+          <button
+            type="button"
+            data-admin-tab="branding"
+            onclick="switchAdminTab('branding')"
+            class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer text-slate-700 hover:bg-slate-100"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+            <span>Logo &amp; Appearance</span>
+          </button>
+
+          <button
+            type="button"
+            data-admin-tab="banners"
+            onclick="switchAdminTab('banners')"
+            class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer text-slate-700 hover:bg-slate-100"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Banners &amp; Promos</span>
+          </button>
+
+          <button
+            type="button"
+            data-admin-tab="listings"
+            onclick="switchAdminTab('listings')"
+            class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-left whitespace-nowrap transition-colors cursor-pointer text-slate-700 hover:bg-slate-100"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 7h-9"/>
+              <path d="M14 17H5"/>
+              <circle cx="17" cy="17" r="3"/>
+              <circle cx="7" cy="7" r="3"/>
+            </svg>
+            <span>Listings &amp; Sellers</span>
+          </button>
+
+          <!-- Live Admin Mini Summary Card -->
+          <div class="hidden md:block mt-auto p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-800">System Health</span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">99.98%</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Changes made in Logo, Theme, or Listings save automatically to your browser and reflect immediately on the storefront.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Admin Main Content Area -->
+        <div id="admin-tab-viewport" class="flex-1 overflow-y-auto admin-scroll p-4 sm:p-6 space-y-6">
+          <!-- Dynamically Rendered by renderAdminTab() -->
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 
-<div id="placeAd" class="section">
-  <div class="form">
-    <h2>Place Your Advertisement</h2>
-    <form onsubmit="postAd(event)">
-      <input id="title" placeholder="Ad Title" required>
-      <input id="price" placeholder="Price">
-      <select id="category">
-        <option value="cars">Car</option>
-        <option value="food">Food</option>
-        <option value="hostel">Hostel</option>
-        <option value="business">Business</option>
-      </select>
-      <textarea id="desc" placeholder="Description"></textarea>
+  <script>
+    // =========================================================================
+    // 1. DEFAULT SITE CONFIGURATION & ADMIN STORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEY_CONFIG = 'promohub_ug_admin_config_v1';
+    const STORAGE_KEY_LISTINGS = 'promohub_ug_listings_v1';
+    const STORAGE_KEY_LOGS = 'promohub_ug_activity_logs_v1';
 
-      <h3>Owner Details</h3>
-      <input id="ownerName" placeholder="Owner Name" required>
-      <input id="ownerPhone" placeholder="Phone Number">
-      <input id="ownerEmail" placeholder="Email">
-      <input id="location" placeholder="Location (City / Area)" required>
+    const DEFAULT_SITE_CONFIG = {
+      brandName: 'PROMO-HUB',
+      tagline: "Uganda's Marketplace & Ads",
+      logoPreset: 'interlocking', // 'interlocking' | 'shield' | 'hexagon' | 'orbit' | 'custom'
+      customLogoUrl: '',
+      logoSize: 36,
+      navyPrimary: '#143278',
+      navyDark: '#10265C',
+      amberPrimary: '#F59E0B',
+      coralPromo: '#F04E23',
+      bgPage: '#F4F6FA',
+      cardRadius: '10px',
+      fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+      showUtilityBar: true,
+      showCategoryStrip: true,
+      showLeftSidebar: true,
+      showRightPromoCards: true,
+      heroHeadlineMain: 'BIG UGANDA SHOPPING FESTIVAL —',
+      heroHeadlineHighlight: 'Up to 40% Off!',
+      heroSubtitle: 'Trusted Ugandan Sellers • Fast Delivery across Kampala, Entebbe, Jinja, Mbarara & Gulu',
+      heroPrimaryBtn: 'Browse Deals',
+      heroSecondaryBtn: 'Post Free Advert',
+      heroImg1: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
+      promo1Title: 'Uganda Made Buy Local',
+      promo1Subtitle: 'Buy Local Near Sellers',
+      promo1Btn: 'Shop Now',
+      promo2Title: 'Super Prices - UGX Deals of the Day',
+      promo2Btn: 'Shop Now'
+    };
 
-      <label>Upload Image</label>
-      <input type="file" id="image">
+    const LOGO_PRESETS = {
+      interlocking: {
+        label: 'Kampala Geometric (Default)',
+        svg: (size) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 10L15 20L5 30V23.5L8.5 20L5 16.5V10Z" fill="var(--navy-primary)"/>
+            <path d="M35 10L25 20L35 30V23.5L31.5 20L35 16.5V10Z" fill="var(--navy-primary)"/>
+            <path d="M10 5L20 15L30 5H23.5L20 8.5L16.5 5H10Z" fill="var(--amber-primary)"/>
+            <path d="M10 35L20 25L30 35H23.5L20 31.5L16.5 35H10Z" fill="var(--amber-primary)"/>
+            <rect x="16.5" y="16.5" width="7" height="7" rx="1.5" transform="rotate(45 20 20)" fill="var(--navy-primary)"/>
+          </svg>`
+      },
+      shield: {
+        label: 'Verified Commerce Shield',
+        svg: (size) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 4L33 9.5V19.5C33 27.8 27.4 34.8 20 37C12.6 34.8 7 27.8 7 19.5V9.5L20 4Z" fill="var(--navy-primary)"/>
+            <path d="M14.5 20.5L18.2 24.2L26 16.2" stroke="var(--amber-primary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+      },
+      hexagon: {
+        label: 'Hexagon Market Hub',
+        svg: (size) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" fill="var(--navy-primary)"/>
+            <polygon points="20,10 29,15 29,25 20,30 11,25 11,15" fill="var(--amber-primary)"/>
+            <circle cx="20" cy="20" r="4" fill="var(--navy-primary)"/>
+          </svg>`
+      },
+      orbit: {
+        label: 'East Africa Crown',
+        svg: (size) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="32" height="32" rx="8" fill="var(--navy-primary)"/>
+            <path d="M10 26L13 14L20 20L27 14L30 26H10Z" fill="var(--amber-primary)"/>
+            <circle cx="20" cy="11" r="2.2" fill="#FFFFFF"/>
+          </svg>`
+      }
+    };
 
-      <label>Expiry Date</label>
-      <input type="date" id="expiry" required>
+    const THEME_PALETTE_PRESETS = [
+      {
+        name: 'Kampala Navy & Gold (Default)',
+        navyPrimary: '#143278',
+        navyDark: '#10265C',
+        amberPrimary: '#F59E0B',
+        coralPromo: '#F04E23',
+        bgPage: '#F4F6FA'
+      },
+      {
+        name: 'Emerald & Amber',
+        navyPrimary: '#065F46',
+        navyDark: '#064E3B',
+        amberPrimary: '#F59E0B',
+        coralPromo: '#D97706',
+        bgPage: '#F3F7F5'
+      },
+      {
+        name: 'Royal Charcoal & Crimson',
+        navyPrimary: '#1E293B',
+        navyDark: '#0F172A',
+        amberPrimary: '#FBBF24',
+        coralPromo: '#DC2626',
+        bgPage: '#F8FAFC'
+      },
+      {
+        name: 'Lake Victoria Teal',
+        navyPrimary: '#0F766E',
+        navyDark: '#115E59',
+        amberPrimary: '#F59E0B',
+        coralPromo: '#EA580C',
+        bgPage: '#F2F8F8'
+      }
+    ];
 
-      <button type="submit">Publish Advertisement</button>
-    </form>
-  </div>
-</div>
+    // =========================================================================
+    // 2. FINE-LINE 1.35px SVG ICON LIBRARY & CATEGORIES
+    // =========================================================================
+    const FINE_LINE_ICONS = {
+      electronics: `<svg class="cat-line-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 19h20"/><path d="M9 16v3"/><path d="M15 16v3"/></svg>`,
+      fashion: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M9 4l3 2 3-2 4 2.5-2 3.5-2-1V20H9V9l-2 1-2-3.5L9 4z"/></svg>`,
+      home: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>`,
+      supermarket: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M5 10h14l-1.3 8.5a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3L5 10z"/><path d="M8 10V7a2 2 0 0 1 2-2h1v5"/><path d="M14 10V4h2v6"/><path d="M9.5 14a2.5 2.5 0 0 0 5 0"/></svg>`,
+      kids: `<svg class="cat-line-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="8.5"/><circle cx="12" cy="9" r="3"/><path d="M10.8 8.6h.01"/><path d="M13.2 8.6h.01"/><path d="M11 10.2c.6.5 1.4.5 2 0"/><path d="M6.5 13.5l11 3"/><path d="M17.5 13.5l-11 3"/></svg>`,
+      beauty: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M3 14.5c2.2-1.2 4.5-1.2 6.5 0 2-1.2 4.3-1.2 6.5 0-2 2.4-4.2 3.5-6.5 3.5s-4.5-1.1-6.5-3.5z"/><rect x="16" y="10" width="4" height="9" rx="0.8"/><path d="M16.8 10V6.5L19.2 5v5"/></svg>`,
+      sports: `<svg class="cat-line-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polygon points="12,8 15.5,10.5 14.2,14.6 9.8,14.6 8.5,10.5"/><path d="M12 3.5V8"/><path d="M20 9.5l-4.5 1"/><path d="M17 18.8l-2.8-4.2"/><path d="M7 18.8l2.8-4.2"/><path d="M4 9.5l4.5 1"/></svg>`,
+      automotive: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M5 13l2-5h10l2 5"/><rect x="3" y="13" width="18" height="5" rx="1.5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`,
+      realestate: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h6"/><circle cx="15.5" cy="15.5" r="3"/><path d="M17.8 17.8L20 20"/></svg>`,
+      agriculture: `<svg class="cat-line-icon" viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M11 16.5h4"/><path d="M7.5 13V8h6l2.5 5v4.5"/><path d="M10 8V5h3"/></svg>`,
+      services: `<svg class="cat-line-icon" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2"/><path d="M4 13h16"/></svg>`,
+      promos: `<svg class="cat-line-icon" viewBox="0 0 24 24"><path d="M12 3c2.5 3 6 5.8 6 10.2a6 6 0 1 1-12 0c0-2.1.9-4.1 2.2-5.7.3 1.5 1.3 2.5 2.3 2.5-.5-2.6.2-5.1 1.5-7z"/><text x="12" y="16.5" text-anchor="middle" font-size="6.5" stroke-width="1" fill="none">%</text></svg>`
+    };
 
-<div id="about" class="section">
-  <h2 style="padding:20px">About Promo Hub</h2>
-  <div style="text-align:center; padding:10px;">
-    <input type="file" id="makerereLogoInput" accept="image/*">
-    <br><br>
-    <img id="makerereLogo" alt="Makerere University Logo" style="width:150px; height:auto;">
-  </div>
-  <p style="padding:20px">
-    Promo Hub is an online advertising platform where users can promote
-    cars, food businesses, hostels, and other services easily.
-  </p>
-  <p style="padding:20px; font-style:italic; text-align:center;">
-    This idea was started by students of Makerere University.
-  </p>
-</div>
+    const TOP_STRIP_CATEGORIES = [
+      { id: 'electronics', label: 'Electronics', icon: 'electronics' },
+      { id: 'fashion', label: 'Fashion & Wear', icon: 'fashion' },
+      { id: 'home', label: 'Home & Garden', icon: 'home' },
+      { id: 'supermarket', label: 'Supermarket & Food', icon: 'supermarket' },
+      { id: 'kids', label: 'Kid & Family', icon: 'kids' },
+      { id: 'beauty', label: 'Beauty & Health', icon: 'beauty' },
+      { id: 'sports', label: 'Sports & Tourism', icon: 'sports' },
+      { id: 'automotive', label: 'Automotive', icon: 'automotive' },
+      { id: 'realestate', label: 'Real Estate', icon: 'realestate' },
+      { id: 'agriculture', label: 'Agriculture & Farm', icon: 'agriculture' },
+      { id: 'services', label: 'Services & Jobs', icon: 'services' },
+      { id: 'promos', label: 'Promos & Deals', icon: 'promos' }
+    ];
 
-<script>
-/* STORAGE */
-let ads = JSON.parse(localStorage.getItem("ads")) || [];
-let users = JSON.parse(localStorage.getItem("users")) || [{username: "admin", password: "1234"}];
-let editIndex = -1;
-let loggedIn = localStorage.getItem("loggedIn") === "true";
+    const LEFT_SIDEBAR_CATEGORIES = [
+      { id: 'electronics', label: 'Electronics', icon: 'electronics' },
+      { id: 'fashion', label: 'Fashion', icon: 'fashion' },
+      { id: 'home', label: 'Home & Garden', icon: 'home' },
+      { id: 'supermarket', label: 'Supermarket & Agro', icon: 'supermarket' },
+      { id: 'kids', label: 'Kids', icon: 'kids' },
+      { id: 'beauty', label: 'Beauty & Health', icon: 'beauty' },
+      { id: 'sports', label: 'Sports & Tourism', icon: 'sports' },
+      { id: 'automotive', label: 'Automotive', icon: 'automotive' },
+      { id: 'realestate', label: 'Real Estate', icon: 'realestate' },
+      { id: 'services', label: 'Business & Services', icon: 'services' },
+      { id: 'promos', label: 'Promos & Events', icon: 'promos' }
+    ];
 
-/* INITIAL CHECK */
-if(loggedIn) {
-    showSection("home");
-}
+    const HERO_SLIDES_DATA = [
+      {
+        headlineMain: 'BIG UGANDA SHOPPING FESTIVAL —',
+        headlineHighlight: 'Up to 40% Off!',
+        subtitle: 'Trusted Ugandan Sellers • Fast Delivery across Kampala, Entebbe, Jinja, Mbarara & Gulu',
+        primaryBtn: 'Browse Deals',
+        secondaryBtn: 'Post Free Advert'
+      },
+      {
+        headlineMain: 'SOLAR & HOME POWER DEALS —',
+        headlineHighlight: 'Save Up to 30%!',
+        subtitle: 'Complete Solar Lighting Kits, Inverters & Appliances • Same-Day Dispatch in Kampala',
+        primaryBtn: 'Shop Electronics',
+        secondaryBtn: 'Post Free Advert'
+      },
+      {
+        headlineMain: 'VERIFIED UGANDA MOTORS —',
+        headlineHighlight: 'Kampala Registered',
+        subtitle: 'Inspect Trusted Dealers in Nakasero, Wandegeya & Jinja with Transparent UGX Pricing',
+        primaryBtn: 'Browse Cars',
+        secondaryBtn: 'Sell Your Vehicle'
+      }
+    ];
 
-/* REGISTRATION */
-function register() {
-    let name = document.getElementById("newName").value;
-    let user = document.getElementById("newUser").value;
-    let pass = document.getElementById("newPass").value;
-    let confirm = document.getElementById("confirmPass").value;
-
-    if(!user || !pass || pass !== confirm) {
-        alert("Please ensure passwords match and fields are filled.");
-        return;
-    }
-
-    if(users.find(u => u.username === user)) {
-        alert("Username already exists!");
-        return;
-    }
-
-    users.push({name, username: user, password: pass});
-    localStorage.setItem("users", JSON.stringify(users));
-    alert("Account created! Please login.");
-    showSection("login");
-}
-
-/* LOGIN */
-function login(){
-  let username = document.getElementById("user").value;
-  let password = document.getElementById("pass").value;
-  let remember = document.getElementById("rememberMe").checked;
-
-  let validUser = users.find(u => u.username === username && u.password === password);
-
-  if(validUser){
-    loggedIn = true;
-    if(remember) localStorage.setItem("loggedIn", "true");
-    alert("Login successful!");
-    showSection("home");
-  } else {
-    alert("Invalid credentials!");
-  }
-}
-
-/* LOGOUT */
-function logout(){
-    loggedIn = false;
-    localStorage.removeItem("loggedIn");
-    alert("Logged out!");
-    showSection("home");
-}
-
-/* POST AD */
-function postAd(e){
-  e.preventDefault();
-  if(!loggedIn){
-    alert("Please login first!");
-    showSection("login");
-    return;
-  }
-
-  let title=document.getElementById("title").value;
-  let price=document.getElementById("price").value;
-  let category=document.getElementById("category").value;
-  let desc=document.getElementById("desc").value;
-  let ownerName=document.getElementById("ownerName").value;
-  let ownerPhone=document.getElementById("ownerPhone").value;
-  let ownerEmail=document.getElementById("ownerEmail").value;
-  let location=document.getElementById("location").value;
-  let expiry=document.getElementById("expiry").value;
-  let file=document.getElementById("image").files[0];
-
-  let reader=new FileReader();
-  reader.onload=function(event){
-    saveAd(event.target.result);
-  };
-
-  if(file) reader.readAsDataURL(file);
-  else saveAd("");
-
-  function saveAd(img){
-    let ad={title,price,category,desc,ownerName,ownerPhone,ownerEmail,location,expiry,img};
-    if(editIndex==-1) ads.push(ad);
-    else { ads[editIndex]=ad; editIndex=-1; }
-    
-    localStorage.setItem("ads",JSON.stringify(ads));
-    displayAds();
-    document.querySelector("form").reset();
-    showSection("home");
-  }
-}
-
-/* DISPLAY ADS */
-function displayAds(){
-  let container=document.getElementById("ads");
-  container.innerHTML="";
-  
-  ads.forEach((ad,i)=>{
-    let card=document.createElement("div");
-    card.className="card "+ad.category;
-    card.innerHTML=`
-      ${ad.img ? `<img src="${ad.img}">` : ""}
-      <h3>${ad.title}</h3>
-      <p class="price">${ad.price}</p>
-      <p>${ad.desc}</p>
-      <p><b>Location:</b> ${ad.location}</p>
-      <p><b>Phone:</b> ${ad.ownerPhone}</p>
-      <button onclick="editAd(${i})" style="width:45%; margin-right:5%">Edit</button>
-      <button onclick="deleteAd(${i})" style="width:45%; background:#ff4d4d; color:white;">Delete</button>
-    `;
-    container.appendChild(card);
-  });
-}
-
-function editAd(i){
-  let ad=ads[i];
-  document.getElementById("title").value = ad.title;
-  document.getElementById("price").value = ad.price;
-  document.getElementById("category").value = ad.category;
-  document.getElementById("desc").value = ad.desc;
-  document.getElementById("ownerName").value = ad.ownerName;
-  document.getElementById("location").value = ad.location;
-  editIndex=i;
-  showSection("placeAd");
-}
-
-function deleteAd(i){
-  ads.splice(i,1);
-  localStorage.setItem("ads",JSON.stringify(ads));
-  displayAds();
-}
-
-function searchAds(){
-  let q=document.getElementById("searchBox").value.toLowerCase();
-  document.querySelectorAll(".card").forEach(card=>{
-    card.style.display = card.innerText.toLowerCase().includes(q) ? "block" : "none";
-  });
-}
-
-function showSection(id){
-  if(id === "placeAd" && !loggedIn){
-    alert("Please login first!");
-    id = "login";
-  }
-  document.querySelectorAll(".section").forEach(sec=>sec.style.display="none");
-  document.getElementById(id).style.display="block";
-}
-
-document.getElementById('makerereLogoInput').addEventListener('change', function(e){
-    const file = e.target.files[0];
-    if(file){
-        const reader = new FileReader();
-        reader.onload = e => document.getElementById('makerereLogo').src = e.target.result;
-        reader.readAsDataURL(file);
-    }
-});
-
-displayAds();
-</script>
-</body>
-</html>
+    // =========================================================================
+    // 3. MARKETPLACE PRODUCTS & SELLERS DATA
+    // =========================================================================
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'prod-1',
+        title: 'Samsung Galaxy S23 Ultra - 256GB',
+        category: 'electronics',
+        badgeText: 'HOT',
+        badgeStyle: 'bg-[#F04E23] text-white',
+        sellerBadge: 'Verified Pro Seller',
+        sellerName: 'Kampala Mobile Hub',
+        sellerVerified: true,
+        deliveryNote: 'Free delivery Kampala',
+        rating: 5,
+        location: 'Kampala',
+        priceUGX: 3450000,
+        oldPriceUGX: 3450000,
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1678911820864-e2c567c655d7?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/143278?text=Samsung+S23+Ultra',
+        description: 'Brand new sealed Samsung Galaxy S23 Ultra 256GB Dual SIM with S-Pen and 1-year official warranty in Kampala.'
+      },
+      {
+        id: 'prod-2',
+        title: 'Solar Home Lighting Kit (300W, 3 Bulbs)',
+        category: 'electronics',
+        badgeText: 'VERIFIED',
+        badgeStyle: 'bg-[#10B981] text-white',
+        sellerBadge: '',
+        sellerName: 'Equatorial Solar UG',
+        sellerVerified: true,
+        deliveryNote: '',
+        rating: 5,
+        location: 'Kampala',
+        priceUGX: 480000,
+        oldPriceUGX: null,
+        extraTag: 'Free Delivery',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/10B981?text=Solar+Lighting+Kit',
+        description: '300W Solar panel, portable lithium power box, 3 high-lumen LED bulbs, and multi-phone USB charging cable.'
+      },
+      {
+        id: 'prod-3',
+        title: 'Toyota Harrier 2012 (Kampala Registered)',
+        category: 'automotive',
+        badgeText: 'Trusted Dealer',
+        badgeStyle: 'bg-[#1D4ED8] text-white',
+        sellerBadge: '',
+        sellerName: 'Nakasero Auto Plaza',
+        sellerVerified: true,
+        deliveryNote: '',
+        rating: 5,
+        location: 'Nakasero',
+        priceUGX: 42000000,
+        oldPriceUGX: null,
+        extraTag: '',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/1D4ED8?text=Toyota+Harrier+2012',
+        description: 'Clean UBJ/UBK series Toyota Harrier 2012, low mileage, neat interior, service history verified at Nakasero.'
+      },
+      {
+        id: 'prod-4',
+        title: "Men's African Print Casual Shirt",
+        category: 'fashion',
+        badgeText: 'Local Artisan',
+        badgeStyle: 'bg-[#B45309] text-white',
+        sellerBadge: '',
+        sellerName: 'Buganda Road Tailors',
+        sellerVerified: true,
+        deliveryNote: '',
+        rating: 5,
+        location: 'Kampala',
+        priceUGX: 45000,
+        oldPriceUGX: 45000,
+        extraTag: '',
+        isPromoted: true,
+        status: 'Active',
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=500&q=80',
+        fallback: 'https://placehold.co/400x300/F8FAFC/B45309?text=African+Print+Shirt',
+        description: '100% breathable cotton Kitenge casual button-down shirt crafted by local Ugandan tailors. Sizes M, L, XL, XXL.'
+      },
+      {
+        id: 'prod-5',
+        title: 'Modern 3-Seater Living Room Sofa Set',
+        category: 'home',
+        badgeText: 'Top Quality',
+        badgeStyle: 'bg-[#64748B] text-white',
+        sellerBadge: '',
+        sellerName: 'Wandegeya Woodworks',
+        sellerVerified: false,
+        deliveryNote: '',
+        rating: 5,
