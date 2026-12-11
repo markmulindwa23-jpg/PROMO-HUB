@@ -107,7 +107,8 @@ for update to authenticated using (public.is_admin()) with check (public.is_admi
 
 create or replace function public.record_listing_view(listing_uuid uuid)
 returns void language plpgsql security definer set search_path = public
-as $$
+as $
+declare inserted_count integer := 0;
 begin
   if not exists (select 1 from public.listings where id = listing_uuid and status = 'active') then
     return;
@@ -118,16 +119,13 @@ begin
     insert into public.listing_views(listing_id, viewer_id) values (listing_uuid, auth.uid())
     on conflict (listing_id, viewer_id, viewed_on) where viewer_id is not null do nothing;
   end if;
-  update public.listings
-  set view_count = view_count + 1, updated_at = now()
-  where id = listing_uuid and (
-    auth.uid() is null or exists (
-      select 1 from public.listing_views v
-      where v.listing_id = listing_uuid and v.viewer_id = auth.uid() and v.viewed_on = current_date
-    )
-  );
+  get diagnostics inserted_count = row_count;
+  if inserted_count > 0 then
+    update public.listings set view_count = view_count + 1, updated_at = now()
+    where id = listing_uuid;
+  end if;
 end;
-$$;
+$;
 revoke all on function public.record_listing_view(uuid) from public;
 grant execute on function public.record_listing_view(uuid) to anon, authenticated, service_role;
 
