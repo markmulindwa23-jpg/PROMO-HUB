@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROMO-HUB — Uganda's Marketplace &amp; Ads</title>
+  <title>PROMORA — Discover • Shop • Sell • Advertise</title>
+  <meta name="description" content="Discover products, shop deals, sell online and advertise your brand with PROMORA." />
+  <meta name="theme-color" content="#142B52" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%23142B52%22/%3E%3Cpath d=%22M15 18h18l-2 18H17z%22 fill=%22white%22/%3E%3Cpath d=%22M19 19v-4a5 5 0 0 1 10 0v4%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M8 29c7-12 20-16 32-11%22 fill=%22none%22 stroke=%22%23F97316%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy-primary: #143278;
-      --navy-dark: #10265C;
-      --amber-primary: #F59E0B;
-      --amber-hover: #D97706;
-      --coral-promo: #F04E23;
+      --navy-primary: #142B52;
+      --navy-dark: #0D1B34;
+      --amber-primary: #F97316;
+      --amber-hover: #EA580C;
+      --coral-promo: #F97316;
       --bg-page: #F4F6FA;
       --card-radius: 10px;
       --site-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -133,7 +136,7 @@
   <div id="top-utility-bar" style="background-color: var(--navy-dark);" class="text-white text-[12px]">
     <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
       <div class="flex items-center gap-3 text-blue-100/90">
-        <span class="hidden sm:inline">Welcome to Uganda's Marketplace</span>
+        <span class="hidden sm:inline">Welcome to PROMORA</span>
         <span id="admin-live-status-pill" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10.5px] font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
           Admin Customization Active
@@ -181,7 +184,7 @@
   <!-- 2. MAIN WHITE HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 lg:gap-5">
-      <!-- PROMO-HUB Brand Logo (Customizable via Admin Studio) -->
+      <!-- PROMORA Brand Logo (Customizable via Admin Studio) -->
       <a href="#top" onclick="resetStorefrontFilters(event)" class="flex items-center gap-2.5 shrink-0 group">
         <div id="brand-logo-mark" class="shrink-0 flex items-center justify-center">
           <!-- Default Interlocking Navy/Gold Emblem -->
@@ -194,8 +197,8 @@
           </svg>
         </div>
         <div class="flex flex-col leading-none">
-          <span id="brand-title-text" style="color: var(--navy-primary);" class="font-extrabold text-[22px] tracking-tight">PROMO-HUB</span>
-          <span id="brand-tagline-text" class="text-[10.5px] font-medium text-slate-500 mt-0.5">Uganda's Marketplace &amp; Ads</span>
+          <span id="brand-title-text" style="color: var(--navy-primary);" class="font-extrabold text-[22px] tracking-tight">PROMORA</span>
+          <span id="brand-tagline-text" class="text-[10.5px] font-medium text-slate-500 mt-0.5">Discover • Shop • Sell • Advertise</span>
         </div>
       </a>
 
@@ -559,14 +562,14 @@
   <footer class="bg-white border-t border-slate-200 text-slate-600 text-xs">
     <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
-        <span id="footer-brand-name" style="color: var(--navy-primary);" class="font-extrabold text-sm">PROMO-HUB</span>
+        <span id="footer-brand-name" style="color: var(--navy-primary);" class="font-extrabold text-sm">PROMORA</span>
         <span class="text-slate-300">|</span>
-        <span>Uganda's Online Marketplace &amp; Advertising Platform (UGX)</span>
+        <span>Uganda's Marketplace for Products, Deals & Brands (UGX)</span>
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <button type="button" onclick="openPostAdModal()" class="hover:text-[#143278] font-medium cursor-pointer">Post an Ad</button>
         <button type="button" onclick="openHelpModal()" class="hover:text-[#143278] font-medium cursor-pointer">Help &amp; Support</button>
-        <span class="text-slate-400">&copy; 2026 PROMO-HUB Uganda</span>
+        <span class="text-slate-400">&copy; 2026 PROMORA Uganda</span>
       </div>
     </div>
   </footer>
@@ -602,7 +605,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">PROMO-HUB Admin Studio &amp; Monitor</h2>
+              <h2 class="font-extrabold text-sm sm:text-base tracking-tight">PROMORA Admin Studio &amp; Monitor</h2>
               <span class="px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 border border-slate-400/30 text-[10px] font-bold uppercase">Local preview</span>
             </div>
             <p class="text-[11px] text-blue-200">Preview controls only. Changes and activity are stored in this browser; shared accounts and live analytics are not connected.</p>
@@ -719,15 +722,15 @@
     const STORAGE_KEY_LOGS = 'promohub_ug_activity_logs_v1';
 
     const DEFAULT_SITE_CONFIG = {
-      brandName: 'PROMO-HUB',
-      tagline: "Uganda's Marketplace & Ads",
-      logoPreset: 'interlocking', // 'interlocking' | 'shield' | 'hexagon' | 'orbit' | 'custom'
+      brandName: 'PROMORA',
+      tagline: 'Discover • Shop • Sell • Advertise',
+      logoPreset: 'promora', // 'interlocking' | 'shield' | 'hexagon' | 'orbit' | 'custom'
       customLogoUrl: '',
       logoSize: 36,
-      navyPrimary: '#143278',
-      navyDark: '#10265C',
-      amberPrimary: '#F59E0B',
-      coralPromo: '#F04E23',
+      navyPrimary: '#142B52',
+      navyDark: '#0D1B34',
+      amberPrimary: '#F97316',
+      coralPromo: '#F97316',
       bgPage: '#F4F6FA',
       cardRadius: '10px',
       fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
@@ -749,6 +752,10 @@
     };
 
     const LOGO_PRESETS = {
+      promora: {
+        label: 'PROMORA Shopping Orbit',
+        svg: (size) => '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PROMORA"><rect x="3" y="3" width="42" height="42" rx="12" fill="#142B52"/><path d="M15 18h18l-1.7 18H16.7L15 18Z" fill="#FFFFFF"/><path d="M19 19v-3.5a5 5 0 0 1 10 0V19" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M8 29c5.5-11 19-16 31-11" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/><path d="m35 13 5 5-7 1" fill="none" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
       interlocking: {
         label: 'Kampala Geometric (Default)',
         svg: (size) => `
@@ -1034,7 +1041,8 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY_CONFIG);
         if (raw) {
-          return { ...DEFAULT_SITE_CONFIG, ...JSON.parse(raw) };
+          const saved = JSON.parse(raw);
+          return { ...DEFAULT_SITE_CONFIG, ...saved, brandName: 'PROMORA', tagline: DEFAULT_SITE_CONFIG.tagline, logoPreset: 'promora', navyPrimary: DEFAULT_SITE_CONFIG.navyPrimary, navyDark: DEFAULT_SITE_CONFIG.navyDark, amberPrimary: DEFAULT_SITE_CONFIG.amberPrimary, coralPromo: DEFAULT_SITE_CONFIG.coralPromo };
         }
       } catch (e) {}
       return { ...DEFAULT_SITE_CONFIG };
@@ -1135,10 +1143,10 @@
       const brandTitleEl = document.getElementById('brand-title-text');
       const brandTaglineEl = document.getElementById('brand-tagline-text');
       const footerBrandEl = document.getElementById('footer-brand-name');
-      if (brandTitleEl) brandTitleEl.textContent = cfg.brandName || 'PROMO-HUB';
-      if (brandTaglineEl) brandTaglineEl.textContent = cfg.tagline || "Uganda's Marketplace & Ads";
-      if (footerBrandEl) footerBrandEl.textContent = cfg.brandName || 'PROMO-HUB';
-      document.title = `${cfg.brandName || 'PROMO-HUB'} — ${cfg.tagline || "Uganda's Marketplace & Ads"}`;
+      if (brandTitleEl) brandTitleEl.textContent = cfg.brandName || 'PROMORA';
+      if (brandTaglineEl) brandTaglineEl.textContent = cfg.tagline || "Discover • Shop • Sell • Advertise";
+      if (footerBrandEl) footerBrandEl.textContent = cfg.brandName || 'PROMORA';
+      document.title = `${cfg.brandName || 'PROMORA'} — ${cfg.tagline || "Discover • Shop • Sell • Advertise"}`;
 
       // Brand Logo Emblem
       const logoMarkEl = document.getElementById('brand-logo-mark');
@@ -2132,7 +2140,7 @@
             onclick="resetAdminDefaults()"
             class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
           >
-            Restore Original PROMO-HUB Look
+            Restore Original PROMORA Look
           </button>
         </div>
 
