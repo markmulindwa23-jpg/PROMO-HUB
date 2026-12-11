@@ -26,7 +26,7 @@ on conflict do nothing;
 Apply migrations in order in Supabase SQL Editor:
 1. `supabase/migrations/202612110001_initial_marketplace.sql`
 2. `supabase/migrations/202612110002_promora_revenue_model.sql`
-3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`
+3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`\n4. `supabase/migrations/202612110004_promora_growth_features.sql`
 
 The second migration:
 - Adds seller subscription plans and subscription history.
@@ -71,7 +71,7 @@ The checkout offers card and Uganda Mobile Money where enabled on the merchant a
 - Admin listing moderation, seller verification, plan management and manual payment verification.
 - Product discovery and direct seller contact; no product checkout.
 
-Some older storefront sections and demo catalogue content may still require migration to fully live Supabase data. Do not treat demo/local-only values as published listings.
+The old storefront contains a sample catalogue for disconnected preview use. The connected listing loader now clears that sample catalogue if Supabase fails, rather than presenting demo products as live listings. Confirm live data, seller storefront permissions and migration 0004 before public launch.
 
 ## Cloudflare Pages
 Connect the GitHub repository to Cloudflare Pages:
@@ -82,11 +82,11 @@ Connect the GitHub repository to Cloudflare Pages:
 Keep `main` as production until the preview is tested.
 
 ## Pre-launch checklist
-- Apply both SQL migrations in Supabase.
+- Apply migrations 0001 through 0004 in Supabase, in order.
 - Confirm `listing-images` bucket and seller-folder policies.
 - Register an admin account and assign the admin role with SQL.
 - Add seller subscription plans.
 - Test registration, advert submission, image upload, approval, subscription request and payment verification.
 - Select and integrate a payment provider for automated platform payments.
-- Verify all catalogue cards load live active listings rather than demo data.
+- Verify all catalogue cards load live active listings rather than demo data.\n- Test storefront privacy, seller analytics, inventory updates, follows, price-drop notifications and listing reports.
 - Test desktop and mobile layouts before merging to production.
