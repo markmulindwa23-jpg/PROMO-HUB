@@ -40,15 +40,7 @@ function shell() {
   root.addEventListener("click", e => { if (e.target === root || e.target.id === "ph-close") root.classList.remove("open"); });
   root.addEventListener("click", handleClick);
 }
-function addLauncher() {
-  if (document.getElementById("promora-hub-btn")) return;
-  const btn = document.createElement("button");
-  btn.id = "promora-hub-btn"; btn.type = "button"; btn.textContent = "Business Centre";
-  btn.addEventListener("click", openHub);
-  const header = document.querySelector("header");
-  const target = header?.querySelector(".max-w-\\[1380px\\]") || header;
-  if (target) target.appendChild(btn); else document.body.appendChild(btn);
-}
+
 async function openHub() {
   shell(); root.classList.add("open");
   const content = document.getElementById("ph-content");
@@ -127,5 +119,3 @@ async function handleFlutterwaveReturn(){
  }catch(error){toast(error.message||"Payment confirmation is pending. Please refresh Business Centre shortly.");}
 }
 window.openPromoraBusinessCentre = openHub;
-document.addEventListener("DOMContentLoaded",addLauncher);
-if(document.readyState!=="loading")addLauncher();
