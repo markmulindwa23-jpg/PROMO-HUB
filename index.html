@@ -1793,7 +1793,24 @@
       `);
     }
 
-    function openPostAdModal() {
+    async function openPostAdModal() {
+      // Fail closed: visitors may browse, but only a verified Supabase session may open posting.
+      let signedIn = !!window.PROMOHUB_AUTH_STATE?.id;
+      if (!signedIn) {
+        try {
+          const { authApi } = await import("./src/marketplace-api.js");
+          const user = await authApi.currentUser();
+          signedIn = !!user?.id;
+          if (signedIn) window.PROMOHUB_AUTH_STATE = { id: user.id, email: user.email, name: user.user_metadata?.full_name || user.email || "Account" };
+        } catch (_) { signedIn = false; }
+      }
+      if (!signedIn) {
+        closeModal();
+        window.openAuthModal?.();
+        if (typeof window.showToast === "function") window.showToast("Sign in or create a PROMORA account before posting an advert.", "error");
+        else window.alert("Sign in or create a PROMORA account before posting an advert.");
+        return;
+      }
       const catOptions = TOP_STRIP_CATEGORIES.map((c) => `<option value="${c.id}">${escapeHTML(c.label)}</option>`).join('');
       openModal(`
         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
