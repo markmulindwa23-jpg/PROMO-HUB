@@ -194,7 +194,7 @@ for each row execute function public.notify_promora_price_alert();
 
 create or replace function public.seller_update_listing_inventory(listing_uuid uuid, quantity_value integer)
 returns void language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   if auth.uid() is null then raise exception 'Sign in to update inventory'; end if;
   if quantity_value is null or quantity_value < 0 then raise exception 'Stock quantity must be zero or greater'; end if;
@@ -203,7 +203,7 @@ begin
   where id = listing_uuid and seller_id = auth.uid() and status = 'active';
   if not found then raise exception 'Active listing not found or you do not own it'; end if;
 end;
-$;
+$$;
 revoke all on function public.seller_update_listing_inventory(uuid,integer) from public;
 grant execute on function public.seller_update_listing_inventory(uuid,integer) to authenticated;
 
