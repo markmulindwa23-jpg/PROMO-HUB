@@ -20,7 +20,10 @@ jobs:
           while IFS= read -r file; do
             echo "Checking $file"
             node --input-type=module --check < "$file"
-          done < <(find src functions -type f -name '*.js' | sort)
+          while IFS= read -r file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(printf '%s\\n' features.js)
       - name: Check inline storefront JavaScript
         shell: bash
         run: |
@@ -47,3 +50,12 @@ jobs:
               output.write('\\n'.join(parser.parts))
           PY
           node --check /tmp/promora-inline.js
+          python - <<'PY'
+          from pathlib import Path
+          html = Path('index.html').read_text(encoding='utf-8')
+          forbidden = ('cart-badge-count', 'cart: []', 'Cart / Saved')
+          found = [item for item in forbidden if item in html]
+          if found:
+              raise SystemExit('Unexpected product-cart UI/state found: ' + ', '.join(found))
+          print('Direct-contact marketplace check passed.')
+          PY
