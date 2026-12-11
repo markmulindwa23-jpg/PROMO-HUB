@@ -1,4 +1,4 @@
-import { envValue, json, verifyAndActivate } from "../../_lib/payments.js";
+import { dbRequest, envValue, json, verifyAndActivate } from "../../_lib/payments.js";
 
 export async function onRequestPost({ request, env }) {
   try {
