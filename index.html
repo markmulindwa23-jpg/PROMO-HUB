@@ -1725,11 +1725,13 @@
 
     function removeFromDrawer(mode, index) {
       if (mode !== 'favorites') return;
+      const removedId = appState.favorites[index];
+      if (!removedId) return;
       appState.favorites.splice(index, 1);
       updateHeaderCounters();
       renderPromotedProducts();
       openDrawer('favorites');
-      window.PROMORA_TOGGLE_FAVORITE?.(appState.favorites[index], false);
+      window.PROMORA_TOGGLE_FAVORITE?.(removedId, false).catch?.((error) => showToast(error.message || 'Could not update saved favorites.', 'error'));
     }
 
     function closeDrawer() {
