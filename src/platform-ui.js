@@ -109,5 +109,6 @@ async function handleClick(e){
  }catch(err){toast(err.message||"Action could not be completed.");}
  finally{btn.disabled=false;}
 }
+window.openPromoraBusinessCentre = openHub;
 document.addEventListener("DOMContentLoaded",addLauncher);
 if(document.readyState!=="loading")addLauncher();
