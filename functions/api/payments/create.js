@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
     const payment = paymentRows?.[0];
     if (!payment) throw new Error("Could not create the platform payment record.");
 
-    const origin = (envValue(env, "APP_URL") || new URL(request.url).origin).replace(/\\/+$/, "");
+    const origin = (envValue(env, "APP_URL") || new URL(request.url).origin).replace(/\/+$/, "");
     const flwResponse = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
       headers: { authorization: "Bearer " + envValue(env, "FLW_SECRET_KEY"), "content-type": "application/json" },
