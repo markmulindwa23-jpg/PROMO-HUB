@@ -43,11 +43,11 @@ export const listingsApi = {
     if (error) throw error;
     return data || [];
   },
-  async create({ sellerId, title, description, categoryId, priceUGX, condition, city, area, stockQuantity = 1 }) {
+  async create({ sellerId, title, description, categoryId, priceUGX, condition, city, area, stockQuantity = 1, videoUrl = null }) {
     const { data, error } = await requireSupabase().from("listings").insert({
       seller_id: sellerId, title, description, category_id: categoryId,
       price_ugx: priceUGX, condition, city, area,
-      stock_quantity: stockQuantity, status: "pending"
+      stock_quantity: stockQuantity, video_url: videoUrl || null, status: "pending"
     }).select().single();
     if (error) throw error;
     return data;

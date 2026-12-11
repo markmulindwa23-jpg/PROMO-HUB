@@ -2,7 +2,7 @@ name: Validate JavaScript
 
 on:
   push:
-    branches: [main, supabase-cloudflare-foundation]
+    branches: ["**"]
   pull_request:
 
 jobs:
@@ -21,3 +21,50 @@ jobs:
             echo "Checking $file"
             node --input-type=module --check < "$file"
           done < <(find src functions -type f -name '*.js' | sort)
+          echo "Checking features.js"
+          node --check features.js
+      - name: Check inline storefront JavaScript and direct-contact rule
+        shell: bash
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.parts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == 'script':
+                      self.capture = not any(name.lower() == 'src' for name, _ in attrs)
+              def handle_data(self, data):
+                  if self.capture:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == 'script':
+                      self.capture = False
+
+          html = Path('index.html').read_text(encoding='utf-8')
+          parser = InlineScripts()
+          parser.feed(html)
+          Path('/tmp/promora-inline.js').write_text('\\n'.join(parser.parts), encoding='utf-8')
+          forbidden = ('cart-badge-count', 'cart: []', 'Cart / Saved')
+          found = [item for item in forbidden if item in html]
+          if found:
+              raise SystemExit('Unexpected product-cart UI/state found: ' + ', '.join(found))
+          print('Direct-contact marketplace check passed.')
+          if 'async function openPostAdModal()' not in html or 'Sign in or create a PROMORA account before posting' not in html:
+              raise SystemExit('Advert form must require sign-in before opening.')
+          migration = Path('supabase/migrations/202612110005_require_login_to_post.sql').read_text(encoding='utf-8')
+          for statement in (
+              'revoke insert, update, delete on table public.listings from public, anon',
+              'revoke insert, update, delete on table public.seller_profiles from public, anon',
+              'revoke insert, update, delete on table public.listing_images from public, anon',
+              'create policy "seller create pending listing"'
+          ):
+              if statement not in migration:
+                  raise SystemExit('Missing authenticated-posting database protection: ' + statement)
+          print('Sign-in-to-post UI and database checks passed.')
+          PY
+          node --check /tmp/promora-inline.js

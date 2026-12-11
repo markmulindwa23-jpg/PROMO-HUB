@@ -27,6 +27,8 @@ Apply migrations in order in Supabase SQL Editor:
 1. `supabase/migrations/202612110001_initial_marketplace.sql`
 2. `supabase/migrations/202612110002_promora_revenue_model.sql`
 3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`
+4. `supabase/migrations/202612110004_promora_growth_features.sql`
+5. `supabase/migrations/202612110005_require_login_to_post.sql`
 
 The second migration:
 - Adds seller subscription plans and subscription history.
@@ -52,7 +54,7 @@ The existing packages are:
 A seller requests a package for an approved listing. The request remains pending until the administrator verifies the external payment and marks it successful in Business Centre.
 
 ## Payments
-Flutterwave hosted checkout is integrated for seller subscriptions and advertising packages only. Checkout is created by Cloudflare Pages Functions, and the server verifies the Flutterwave transaction status, unique reference, exact UGX amount and currency before the existing database RPC activates the subscription or promotion. The browser redirect is not trusted as proof of payment.
+Flutterwave hosted checkout code is prepared for seller subscriptions and advertising packages only. Do not enable live checkout until the merchant account is approved and the encrypted Cloudflare secrets are configured. Checkout is created by Cloudflare Pages Functions, and the server verifies the Flutterwave transaction status, unique reference, exact UGX amount and currency before the existing database RPC activates the subscription or promotion. The browser redirect is not trusted as proof of payment.
 
 ### Flutterwave deployment
 1. Apply migration `202612110003_flutterwave_server_verification.sql` in Supabase SQL Editor after the first two migrations. It prevents administrators from manually marking Flutterwave records as paid; only the trusted server role can verify them.
@@ -65,28 +67,34 @@ The checkout offers card and Uganda Mobile Money where enabled on the merchant a
 
 ## Current interface
 - Supabase Auth sign-in and registration.
-- Seller advert submission to Supabase, pending moderation.
+- Seller advert submission to Supabase, pending moderation; both the interface and Supabase permissions require an authenticated account before a listing can be published.
 - Optional seller WhatsApp/phone contact and listing image upload.
 - Seller subscriptions and advertising request centre.
 - Admin listing moderation, seller verification, plan management and manual payment verification.
 - Product discovery and direct seller contact; no product checkout.
 
-Some older storefront sections and demo catalogue content may still require migration to fully live Supabase data. Do not treat demo/local-only values as published listings.
+The old storefront contains a sample catalogue for disconnected preview use. The connected listing loader now clears that sample catalogue if Supabase fails, rather than presenting demo products as live listings. Confirm live data, seller storefront permissions and migration 0004 before public launch.
 
 ## Cloudflare Pages
 Connect the GitHub repository to Cloudflare Pages:
 - Framework preset: None.
 - Build command: leave blank.
 - Build output directory: `/` (repository root).
-- Preview branch: `supabase-cloudflare-foundation`.
-Keep `main` as production until the preview is tested.
+- Preview branch: `promora-platform-upgrade`.
+Keep the existing production branch `supabase-cloudflare-foundation` untouched until the preview is tested and explicitly approved for release.
 
 ## Pre-launch checklist
-- Apply both SQL migrations in Supabase.
+- Apply migrations 0001 through 0004 in Supabase, in order.
 - Confirm `listing-images` bucket and seller-folder policies.
 - Register an admin account and assign the admin role with SQL.
 - Add seller subscription plans.
+- Test that a signed-out visitor can browse but cannot open or submit the advert form; after signing in, advert submission and image upload work. Also verify anonymous API inserts into listings, seller_profiles and listing_images are denied.
 - Test registration, advert submission, image upload, approval, subscription request and payment verification.
-- Select and integrate a payment provider for automated platform payments.
+- Complete Flutterwave merchant onboarding and configure encrypted Cloudflare secrets before enabling automated platform payments.
 - Verify all catalogue cards load live active listings rather than demo data.
+- Test storefront privacy, seller analytics, inventory updates, follows, price-drop notifications and listing reports.
 - Test desktop and mobile layouts before merging to production.
+
+
+## Release safety
+The upgrade branch is a preview only. Do not run database migrations against production or change the Cloudflare production branch until the preview has passed the test plan and the owner explicitly approves release. The Supabase publishable key in `src/config.js` is public by design; never add service-role or payment secrets to GitHub. Rotate any secret previously exposed outside the secure dashboard.
