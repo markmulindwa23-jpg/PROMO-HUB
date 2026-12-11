@@ -241,7 +241,7 @@
         </div>
       </form>
 
-      <!-- Header Right Actions: Favorites, Cart / Saved, Sign In / Register, Post an Ad -->
+      <!-- Header Right Actions: Favorites, Seller Centre, Sign In / Register, Post an Ad -->
       <div class="order-2 lg:order-3 flex items-center gap-3 sm:gap-4 shrink-0">
         <!-- Favorites -->
         <button
@@ -572,7 +572,7 @@
     </div>
   </footer>
 
-  <!-- SLIDE-OVER DRAWER FOR CART / SAVED & FAVORITES -->
+  <!-- SLIDE-OVER DRAWER FOR SAVED FAVORITES -->
   <div id="side-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/45 flex justify-end" onclick="closeDrawer()">
     <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-modal" onclick="event.stopPropagation()">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -1906,7 +1906,7 @@
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h4 class="font-bold text-sm text-slate-900">Marketplace Analytics</h4>
-                <p class="text-[11px] text-slate-500">Charts will appear when real orders and traffic tracking are connected.</p>
+                <p class="text-[11px] text-slate-500">Marketplace engagement analytics will appear when real listing activity tracking is connected.</p>
               </div>
               <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
                 <button
@@ -1947,7 +1947,7 @@
                   const badgeColor =
                     log.type === 'admin'
                       ? 'bg-amber-100 text-amber-800'
-                      : log.type === 'order' || log.type === 'cart'
+                      : log.type === 'listing'
                       ? 'bg-emerald-100 text-emerald-800'
                       : log.type === 'listing'
                       ? 'bg-blue-100 text-blue-800'
@@ -2297,7 +2297,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Regional Delivery Strip</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Hero Subtitle</label>
               <textarea rows="2" oninput="updateAdminConfig('heroSubtitle', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">${escapeHTML(cfg.heroSubtitle)}</textarea>
             </div>
 
