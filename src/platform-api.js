@@ -7,7 +7,16 @@ export const platformApi = {
     if (error) throw error;
     return data || [];
   },
-  async myListings() {\n    const db = requireSupabase();\n    const { data: userData, error: userError } = await db.auth.getUser();\n    if (userError) throw userError;\n    if (!userData.user) return [];\n    const { data, error } = await db.from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").eq("seller_id", userData.user.id).order("created_at", { ascending: false });\n    if (error) throw error;\n    return data || [];\n  },\n  async sellerQuestions() {
+  async myListings() {
+    const db = requireSupabase();
+    const { data: userData, error: userError } = await db.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) return [];
+    const { data, error } = await db.from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").eq("seller_id", userData.user.id).order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+  async sellerQuestions() {
     const db = requireSupabase();
     const { data: userData, error: userError } = await db.auth.getUser();
     if (userError) throw userError;
