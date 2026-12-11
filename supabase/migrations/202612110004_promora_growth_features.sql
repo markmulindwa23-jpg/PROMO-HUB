@@ -27,13 +27,10 @@ create index if not exists seller_follows_seller_idx on public.seller_follows(se
 create table if not exists public.listing_views (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.listings(id) on delete cascade,
-  viewer_id uuid references auth.users(id) on delete set null,
   viewed_on date not null default current_date,
   created_at timestamptz not null default now()
 );
 create index if not exists listing_views_listing_date_idx on public.listing_views(listing_id, viewed_on desc);
-create unique index if not exists listing_views_signed_in_daily_uidx
-  on public.listing_views(listing_id, viewer_id, viewed_on) where viewer_id is not null;
 
 create table if not exists public.user_notifications (
   id uuid primary key default gen_random_uuid(),
@@ -107,37 +104,14 @@ for update to authenticated using (public.is_admin()) with check (public.is_admi
 
 create or replace function public.record_listing_view(listing_uuid uuid)
 returns void language plpgsql security definer set search_path = public
-as $
-declare inserted_count integer := 0;
+as $$
 begin
   if not exists (select 1 from public.listings where id = listing_uuid and status = 'active') then
     return;
   end if;
-  if auth.uid() is null then
-    insert into public.listing_views(listing_id) values (listing_uuid);
-  else
-    insert into public.listing_views(listing_id, viewer_id) values (listing_uuid, auth.uid())
-    on conflict (listing_id, viewer_id, viewed_on) where viewer_id is not null do nothing;
-  end if;
-  get diagnostics inserted_count = row_count;
-  if inserted_count > 0 then
-    update public.listings set view_count = view_count + 1, updated_at = now()
-    where id = listing_uuid;
-  end if;
-end;
-$;
-revoke all on function public.record_listing_view(uuid) from public;
-grant execute on function public.record_listing_view(uuid) to anon, authenticated, service_role;
-
-create or replace function public.create_promora_notification(
-  target_user uuid, kind text, heading text, message_text text, target_type text default null, target_id text default null
-) returns void language plpgsql security definer set search_path = public
-as $$
-begin
-  if target_user is not null and target_user <> auth.uid() then
-    insert into public.user_notifications(user_id, notification_type, title, body, entity_type, entity_id)
-    values (target_user, kind, heading, coalesce(message_text,''), target_type, target_id);
-  end if;
+  insert into public.listing_views(listing_id) values (listing_uuid);
+  update public.listings set view_count = view_count + 1, updated_at = now()
+  where id = listing_uuid;
 end;
 $$;
 revoke all on function public.create_promora_notification(uuid,text,text,text,text,text) from public;
