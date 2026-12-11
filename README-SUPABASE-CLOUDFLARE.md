@@ -25,7 +25,7 @@ on conflict do nothing;
 ## Database migrations
 Apply migrations in order in Supabase SQL Editor:
 1. `supabase/migrations/202612110001_initial_marketplace.sql`
-2. `supabase/migrations/202612110002_promora_revenue_model.sql`
+2. `supabase/migrations/202612110002_promora_revenue_model.sql`\n3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`
 
 The second migration:
 - Adds seller subscription plans and subscription history.
@@ -51,7 +51,7 @@ The existing packages are:
 A seller requests a package for an approved listing. The request remains pending until the administrator verifies the external payment and marks it successful in Business Centre.
 
 ## Payments
-The current implementation creates pending platform payment records and supports manual administrator verification. It does **not** yet integrate a live Mobile Money, card, bank or payment-provider checkout. A real provider must be selected and its server-side webhook verified before automated payment confirmation can be enabled. Never trust a browser callback as proof of payment.
+Flutterwave hosted checkout is integrated for seller subscriptions and advertising packages only. Checkout is created by Cloudflare Pages Functions, and the server verifies the Flutterwave transaction status, unique reference, exact UGX amount and currency before the existing database RPC activates the subscription or promotion. The browser redirect is not trusted as proof of payment.\n\n### Flutterwave deployment\n1. Apply migration `202612110003_flutterwave_server_verification.sql` in Supabase SQL Editor after the first two migrations. It prevents administrators from manually marking Flutterwave records as paid; only the trusted server role can verify them.\n2. In Cloudflare Pages, open **Settings → Environment variables** and add these for both Preview and Production as appropriate: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FLW_SECRET_KEY`, `FLW_WEBHOOK_SECRET_HASH`, and `APP_URL`. Store `SUPABASE_SERVICE_ROLE_KEY`, `FLW_SECRET_KEY`, and `FLW_WEBHOOK_SECRET_HASH` as encrypted secrets. Never put them in browser files or GitHub.\n3. Set `APP_URL` to the exact deployed PROMORA origin.\n4. In Flutterwave Dashboard, enable UGX card and Uganda Mobile Money collections, then configure the webhook URL as `https://YOUR_PROMORA_DOMAIN/api/payments/webhook` and set the webhook secret hash to the same value as `FLW_WEBHOOK_SECRET_HASH`.\n5. Test with Flutterwave test credentials first. Confirm successful and failed payments, webhook retries, duplicate callbacks, wrong amounts, and both subscription and advertising activation before enabling live credentials.\n\nThe checkout offers card and Uganda Mobile Money where enabled on the merchant account. Flutterwave account verification and enabled payment channels are required. See the official [Flutterwave checkout guide](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard), [transaction verification guide](https://developer.flutterwave.com/docs/transaction-verification), and [webhook guide](https://developer.flutterwave.com/docs/webhooks).
 
 ## Current interface
 - Supabase Auth sign-in and registration.
