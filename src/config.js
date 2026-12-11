@@ -1,6 +1,7 @@
-// Public browser configuration only. Never place a Supabase service-role key here.
-export const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-export const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+// Public browser configuration only. The publishable key is designed for client use.
+// Never place a Supabase secret/service-role key or database password in this file.
+export const SUPABASE_URL = "https://lgclhlvrymswsrmazjbi.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sfPz3LugDw2JzZnGeerJhQ_CCj9weaG";
 export const isSupabaseConfigured =
   SUPABASE_URL.startsWith("https://") &&
   !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
