@@ -95,7 +95,7 @@ async function refreshPublicListings() {
       const imagePath = (row.listing_images || []).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))[0]?.storage_path;
       const image = imagePath ? db.storage.from("listing-images").getPublicUrl(imagePath).data.publicUrl : "https://placehold.co/500x400/142B52/FFFFFF?text=PROMORA";
       return {
-        id: row.id, title: row.title, category: row.category_id || "all",
+        id: row.id, sellerId: row.seller_id, title: row.title, category: row.category_id || "all",
         badgeText: row.is_promoted ? "PROMOTED" : "LISTED",
         badgeStyle: row.is_promoted ? "bg-orange-500 text-white" : "bg-slate-700 text-white",
         sellerBadge: seller.verification_status === "verified" ? "Verified Seller" : "",
@@ -134,4 +134,10 @@ window.PROMORA_ASK_QUESTION = async (listingId, question) => {
   const user = await authApi.currentUser();
   if (!user) { window.openAuthModal?.(); throw new Error("Sign in to ask the seller a question."); }
   return buyerApi.askQuestion(listingId, user.id, question);
+};
+
+window.PROMORA_ADD_REVIEW = async (listingId, sellerId, rating, reviewText) => {
+  const user = await authApi.currentUser();
+  if (!user) { window.openAuthModal?.(); throw new Error("Sign in to leave a review."); }
+  return buyerApi.addReview({ listingId, sellerId, reviewerId: user.id, rating, reviewText });
 };
