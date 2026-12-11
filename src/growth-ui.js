@@ -149,6 +149,7 @@ async function storePanel() {
   </div><label>About your business</label><textarea name="description" rows="3" maxlength="1200">${esc(p.description||"")}</textarea>
   <button class="pg-btn" type="submit" style="margin-top:12px">Save storefront</button>
   <button class="pg-btn secondary" type="button" data-pg-action="preview-store" data-id="${esc(user.id)}">Preview storefront</button>
+  ${p.store_slug?'<button class="pg-btn secondary" type="button" data-pg-action="copy-store-link" data-id="'+esc(p.store_slug)+'">Copy public store link</button>':""}
   </form></div>`;
 }
 
@@ -198,6 +199,12 @@ async function handleAction(button) {
   try {
     if (action === "signin") { modal.classList.remove("open"); window.openAuthModal?.(); return; }
     if (action === "preview-store") { await openStorefront(id); return; }
+    if (action === "copy-store-link") {
+      const url = window.location.origin + "/?store=" + encodeURIComponent(id);
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); alert("Storefront link copied."); }
+      else prompt("Copy your public storefront link:", url);
+      return;
+    }
     if (action === "follow") { await growthApi.followSeller(id); await openStorefront(id); return; }
     if (action === "unfollow") { await growthApi.unfollowSeller(id); await renderTab(); return; }
     if (action === "disable-alert") { await growthApi.disablePriceAlert(id); await renderTab(); return; }
@@ -231,6 +238,10 @@ async function handleSubmit(event) {
 }
 
 window.PROMORA_OPEN_STOREFRONT = openStorefront;
+window.PROMORA_OPEN_STOREFRONT_BY_SLUG = async slug => {
+  try { await openStorefront(await growthApi.sellerIdForSlug(slug)); }
+  catch (error) { alert(error.message || "Storefront link is unavailable."); }
+};
 window.PROMORA_RECORD_VIEW = async listingId => { try { await growthApi.recordView(listingId); } catch (error) { console.warn("Listing view could not be recorded:", error); } };
 window.PROMORA_REPORT_LISTING = async listingId => {
   const reason = prompt("Why are you reporting this listing? (Scam, misleading information, prohibited item, other)");
@@ -242,3 +253,9 @@ window.PROMORA_REPORT_LISTING = async listingId => {
 window.openPromoraGrowthCentre = openCentre;
 document.addEventListener("DOMContentLoaded", addLauncher);
 if (document.readyState !== "loading") addLauncher();
+const openSharedStore = () => {
+  const slug = new URLSearchParams(window.location.search).get("store");
+  if (slug) window.PROMORA_OPEN_STOREFRONT_BY_SLUG?.(slug);
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openSharedStore);
+else openSharedStore();
