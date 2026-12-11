@@ -1731,7 +1731,7 @@
       updateHeaderCounters();
       renderPromotedProducts();
       openDrawer('favorites');
-      window.PROMORA_TOGGLE_FAVORITE?.(removedId, false).catch?.((error) => showToast(error.message || 'Could not update saved favorites.', 'error'));
+      Promise.resolve(window.PROMORA_TOGGLE_FAVORITE?.(removedId, false)).catch((error) => showToast(error.message || 'Could not update saved favorites.', 'error'));
     }
 
     function closeDrawer() {
