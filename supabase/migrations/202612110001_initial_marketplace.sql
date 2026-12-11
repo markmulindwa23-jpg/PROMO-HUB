@@ -233,3 +233,58 @@ with check (bucket_id = 'listing-images' and (storage.foldername(name))[1] = aut
 create policy "seller delete own listing images" on storage.objects
 for delete to authenticated
 using (bucket_id = 'listing-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- Tighten sensitive transitions: seller approval, promotion and payment/order writes
+-- must be performed by an administrator or trusted server, never by a browser seller.
+create or replace function public.protect_marketplace_trust_fields()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+begin
+  if coalesce(auth.role(),'') <> 'service_role' and not public.is_admin() then
+    if tg_table_name = 'seller_profiles'
+       and new.verification_status is distinct from old.verification_status then
+      raise exception 'Seller verification can only be changed by an administrator';
+    end if;
+    if tg_table_name = 'listings' then
+      if new.status = 'active' and old.status is distinct from 'active' then
+        raise exception 'Listings require administrator approval before activation';
+      end if;
+      if new.is_promoted is distinct from old.is_promoted
+         or new.promotion_expires_at is distinct from old.promotion_expires_at then
+        raise exception 'Paid promotion can only be activated by trusted server processing';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_seller_verification_fields on public.seller_profiles;
+create trigger protect_seller_verification_fields
+before update on public.seller_profiles
+for each row execute function public.protect_marketplace_trust_fields();
+
+drop trigger if exists protect_listing_trust_fields on public.listings;
+create trigger protect_listing_trust_fields
+before update on public.listings
+for each row execute function public.protect_marketplace_trust_fields();
+
+-- Orders and payment status are created/updated by trusted server functions/webhooks only.
+drop policy if exists "buyer create order" on public.orders;
+drop policy if exists "seller update order admin" on public.orders;
+drop policy if exists "buyer create own items" on public.order_items;
+
+-- A review is allowed only after a delivered order containing that listing.
+drop policy if exists "reviewer create own" on public.reviews;
+create policy "verified buyer review" on public.reviews for insert to authenticated
+with check (
+  reviewer_id = auth.uid()
+  and exists (
+    select 1 from public.orders o
+    join public.order_items oi on oi.order_id = o.id
+    where o.buyer_id = auth.uid()
+      and o.status = 'delivered'
+      and oi.listing_id = public.reviews.listing_id
+  )
+);
