@@ -155,6 +155,9 @@ begin
       verified_at=now()
   where id=payment_uuid;
 
+  insert into public.admin_audit_logs(actor_id,action,entity_type,entity_id,details)
+  values (auth.uid(), 'platform_payment_verified', 'platform_payment', payment_uuid::text, jsonb_build_object('purpose',payment_row.purpose,'amount_ugx',payment_row.amount_ugx));
+
   if payment_row.purpose='subscription' then
     select p.duration_days into duration_value
     from public.seller_subscriptions s join public.seller_subscription_plans p on p.id=s.plan_id
