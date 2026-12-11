@@ -10,7 +10,7 @@ Run these checks on the Cloudflare Pages Preview for `promora-platform-upgrade` 
 ## Seller Centre
 - Register/sign in as a seller and create or update a seller profile.
 - Save and preview the public storefront.
-- Confirm only active listings appear on the storefront.
+- Confirm only active listings appear on the storefront.\n- Copy the public store link and open it in a signed-out/private browser window.
 - Update stock quantity and verify it persists.
 - Open a listing detail and confirm view analytics update once per browser session.
 - Confirm customer questions and in-app notifications appear.
