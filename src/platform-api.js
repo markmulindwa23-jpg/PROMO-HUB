@@ -60,7 +60,7 @@ export const platformApi = {
     const [listings, sellers, payments, plans] = await Promise.all([
       db.from("listings").select("id,title,price_ugx,city,status,seller_id,created_at").order("created_at",{ascending:false}).limit(100),
       db.from("seller_profiles").select("user_id,business_name,location,verification_status,created_at").order("created_at",{ascending:false}).limit(100),
-      db.from("platform_payment_records").select("*, profiles: payer_id(full_name)").order("created_at",{ascending:false}).limit(100),
+      db.from("platform_payment_records").select("*").order("created_at",{ascending:false}).limit(100),
       db.from("seller_subscription_plans").select("*").order("sort_order")
     ]);
     for (const item of [listings,sellers,payments,plans]) if (item.error) throw item.error;
