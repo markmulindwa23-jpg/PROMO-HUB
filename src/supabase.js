@@ -8,6 +8,6 @@ export const supabase = isSupabaseConfigured
   : null;
 
 export function requireSupabase() {
-  if (!supabase) throw new Error("PROMO-HUB is not connected to Supabase yet. Add the project URL and publishable key in src/config.js.");
+  if (!supabase) throw new Error("PROMORA is not connected to Supabase yet. Add the project URL and publishable key in src/config.js.");
   return supabase;
 }
