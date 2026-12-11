@@ -1608,6 +1608,21 @@
       renderPromotedProducts();
     }
 
+    async function submitProductReview(event, listingId, sellerId) {
+      event.preventDefault();
+      const rating = document.getElementById('rating-' + listingId)?.value;
+      const reviewText = document.getElementById('review-' + listingId)?.value.trim() || '';
+      if (!sellerId) { showToast('Reviews are available for published seller listings.', 'error'); return; }
+      try {
+        if (!window.PROMORA_ADD_REVIEW) throw new Error('Reviews are temporarily unavailable.');
+        await window.PROMORA_ADD_REVIEW(listingId, sellerId, rating, reviewText);
+        showToast('Thank you. Your review has been submitted.', 'success');
+        closeModal();
+      } catch (error) {
+        showToast(error.message || 'Could not submit your review.', 'error');
+      }
+    }
+
     async function submitProductQuestion(event, listingId) {
       event.preventDefault();
       const field = document.getElementById('question-' + listingId);
@@ -1778,6 +1793,12 @@
               <label class="block text-xs font-bold text-slate-700">Ask the seller a question</label>
               <textarea id="question-${item.id}" required minlength="5" maxlength="1500" rows="2" placeholder="Ask about condition, availability or collection..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
               <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--navy-primary)">Send question</button>
+            </form>
+            <form class="mt-4 space-y-2 border-t border-slate-100 pt-3" onsubmit="submitProductReview(event, '${item.id}', '${item.sellerId || ''}')">
+              <label class="block text-xs font-bold text-slate-700">Rate this listing / seller</label>
+              <div class="flex gap-2"><select id="rating-${item.id}" required class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs"><option value="">Choose rating</option><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select></div>
+              <textarea id="review-${item.id}" rows="2" maxlength="1000" placeholder="Share your experience (optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+              <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200">Submit review</button>
             </form>
           </div>
           <div class="flex items-center gap-2.5 pt-2">
