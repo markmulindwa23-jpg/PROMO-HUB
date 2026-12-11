@@ -2,7 +2,7 @@ name: Validate JavaScript
 
 on:
   push:
-    branches: [main, supabase-cloudflare-foundation, promora-platform-upgrade]
+    branches: ["**"]
   pull_request:
 
 jobs:
