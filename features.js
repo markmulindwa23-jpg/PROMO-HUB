@@ -12,10 +12,10 @@ var css='#ph-tools{max-width:1380px;margin:14px auto 0;padding:0 16px;width:100%
 function setup(){
  if(document.getElementById('ph-tools'))return;
  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- var nav=document.createElement('section');nav.id='ph-tools';nav.innerHTML='<div class="nav"><button class="tab" data-business-centre="true">Business Centre</button><button class="tab" data-tab="compare">Compare Products</button><button class="tab" data-tab="watch">Price Watch</button><button class="tab" data-tab="delivery">Delivery Estimator</button></div>';
+ var nav=document.createElement('section');nav.id='ph-tools';nav.innerHTML='<div class="nav"><button class="tab" data-tab="compare">Compare Products</button><button class="tab" data-tab="watch">Price Watch</button><button class="tab" data-tab="delivery">Delivery Estimator</button></div>';
  var h=document.querySelector('header');if(h)h.insertAdjacentElement('afterend',nav);else document.body.prepend(nav);
  var panel=document.createElement('div');panel.id='ph-panel';panel.innerHTML='<div class="modal"><div class="head"><div><b id="ph-title">Marketplace tools</b><div style="font-size:10px;opacity:.7">PROMORA · Comparison and planning tools</div></div><button id="ph-close" style="border:0;background:none;color:white;font-size:25px">×</button></div><div class="content" id="ph-content"></div></div>';document.body.appendChild(panel);
- nav.onclick=function(e){var c=e.target.closest('[data-business-centre]');if(c){window.openPromoraBusinessCentre?.();return}var b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)};
+ nav.onclick=function(e){var b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)};
  panel.onclick=function(e){if(e.target===panel||e.target.id==='ph-close'){panel.classList.remove('open');return}var a=e.target.closest('[data-action]');if(a)action(a.dataset.action,a.dataset.id)};
  panel.onchange=function(e){if(e.target.hasAttribute('data-compare')){var id=e.target.value;state.compare=e.target.checked?Array.from(new Set(state.compare.concat([id]))).slice(0,3):state.compare.filter(function(x){return x!==id});save();render()}};
  panel.onsubmit=function(e){e.preventDefault();submit(e.target)};
