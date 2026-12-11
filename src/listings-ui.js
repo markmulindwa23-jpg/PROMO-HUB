@@ -30,6 +30,8 @@ async function submitListing(form) {
   const imageFile = document.getElementById("new-ad-image")?.files?.[0] || null;
   if (imageFile && (!["image/jpeg","image/png","image/webp"].includes(imageFile.type) || imageFile.size > 5 * 1024 * 1024)) throw new Error("Use a JPG, PNG or WebP image up to 5MB.");
   const description = value("new-ad-desc");
+  const videoUrl = value("new-ad-video-url");
+  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) throw new Error("Enter a valid public video URL.");
   if (!title || !category || !Number.isSafeInteger(price) || price < 0 || !location || !description) {
     throw new Error("Please complete all advert details and enter a valid price.");
   }
@@ -49,7 +51,7 @@ async function submitListing(form) {
   const created = await listingsApi.create({
     sellerId: user.id, title, description,
     categoryId: CATEGORY_MAP[category] || category,
-    priceUGX: price, condition: "used", city, area, stockQuantity: 1
+    priceUGX: price, condition: "used", city, area, stockQuantity: 1, videoUrl: videoUrl || null
   });
   if (imageFile) {
     const extension = imageFile.type === "image/png" ? "png" : imageFile.type === "image/webp" ? "webp" : "jpg";
@@ -112,13 +114,14 @@ async function refreshPublicListings() {
         priceUGX: Number(row.price_ugx), oldPriceUGX: row.old_price_ugx ? Number(row.old_price_ugx) : null,
         extraTag: "", isPromoted: !!row.is_promoted, status: "Active",
         image, fallback: "https://placehold.co/500x400/142B52/FFFFFF?text=PROMORA",
-        description: row.description || ""
+        description: row.description || "", videoUrl: row.video_url || ""
       };
     });
     window.PROMORA_SET_LIVE_LISTINGS?.(mapped);
   } catch (error) {
     console.warn("PROMORA live listings could not be loaded:", error);
-    message("Live adverts could not be loaded. Showing the catalogue preview.", "error");
+    window.PROMORA_SET_LIVE_LISTINGS?.([]);
+    message("Live adverts are temporarily unavailable. Please try again later.", "error");
   }
 }
 refreshPublicListings();
