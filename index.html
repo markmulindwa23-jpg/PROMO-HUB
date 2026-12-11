@@ -1729,15 +1729,6 @@
       openDrawer(mode);
     }
 
-    function completeMockCheckout(totalUGX) {
-      const count = appState.cart.length;
-      appState.cart = [];
-      updateHeaderCounters();
-      closeDrawer();
-      showToast(`Order inquiry submitted for ${count} items (${formatUGX(totalUGX)})!`, 'success');
-      logActivity(appState.user ? appState.user.name : `Buyer (${appState.selectedCity})`, 'Customer', `Submitted order inquiry worth ${formatUGX(totalUGX)} (${count} items)`, 'order');
-    }
-
     function closeDrawer() {
       const backdrop = document.getElementById('side-drawer-backdrop');
       if (backdrop) backdrop.classList.add('hidden');
@@ -2719,6 +2710,7 @@
       });
     });
   window.PROMOHUB_FEATURES_CONTEXT = () => appState.products;
+  window.PROMORA_SET_LIVE_LISTINGS = (items) => { appState.products = items; renderPromotedProducts(); };
   </script>
   <script src="./features.js"></script>
   <script type="module" src="./src/auth-ui.js"></script>
