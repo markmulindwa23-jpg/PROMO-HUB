@@ -2746,6 +2746,7 @@
     });
   window.PROMOHUB_FEATURES_CONTEXT = () => appState.products;
   window.PROMORA_SET_LIVE_LISTINGS = (items) => { appState.products = items; renderPromotedProducts(); };
+  window.PROMORA_SET_FAVORITES = (ids) => { appState.favorites = ids; updateHeaderCounters(); renderPromotedProducts(); };
   </script>
   <script src="./features.js"></script>
   <script type="module" src="./src/auth-ui.js"></script>
