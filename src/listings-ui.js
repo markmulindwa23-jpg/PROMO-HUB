@@ -1,4 +1,4 @@
-import { authApi, listingsApi } from "./marketplace-api.js";
+import { authApi, listingsApi, buyerApi } from "./marketplace-api.js";
 import { requireSupabase } from "./supabase.js";
 
 const CATEGORY_MAP = {
@@ -117,3 +117,21 @@ async function refreshPublicListings() {
   }
 }
 refreshPublicListings();
+
+window.PROMORA_SAVE_PRICE_ALERT = async (listingId, targetPrice) => {
+  const user = await authApi.currentUser();
+  if (!user) { window.openAuthModal?.(); throw new Error("Sign in to save a price alert."); }
+  return buyerApi.setPriceAlert(user.id, listingId, targetPrice);
+};
+window.PROMORA_TOGGLE_FAVORITE = async (listingId, isAdding) => {
+  const user = await authApi.currentUser();
+  if (!user) return false;
+  if (isAdding) await buyerApi.addFavorite(user.id, listingId);
+  else await buyerApi.removeFavorite(user.id, listingId);
+  return true;
+};
+window.PROMORA_ASK_QUESTION = async (listingId, question) => {
+  const user = await authApi.currentUser();
+  if (!user) { window.openAuthModal?.(); throw new Error("Sign in to ask the seller a question."); }
+  return buyerApi.askQuestion(listingId, user.id, question);
+};
