@@ -63,6 +63,14 @@ export const growthApi = {
     return data;
   },
 
+  async sellerIdForSlug(slug) {
+    const { data, error } = await db().from("seller_profiles").select("user_id")
+      .eq("store_slug", String(slug || "").trim()).maybeSingle();
+    if (error) throw error;
+    if (!data?.user_id) throw new Error("This storefront link is not available.");
+    return data.user_id;
+  },
+
   async getStorefront(userId) {
     const { data: profile, error } = await db().from("seller_profiles").select("*").eq("user_id", userId).maybeSingle();
     if (error) throw error;
