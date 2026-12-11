@@ -123,28 +123,13 @@
   <div id="top-utility-bar" style="background-color: var(--navy-dark);" class="text-white text-[12px]">
     <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
       <div class="flex items-center gap-3 text-blue-100/90">
-        <span class="hidden sm:inline">Welcome to Uganda's Trusted Commercial Marketplace</span>
+        <span class="hidden sm:inline">Welcome to Uganda's Marketplace</span>
         <span id="admin-live-status-pill" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10.5px] font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
           Admin Customization Active
         </span>
       </div>
       <div class="flex items-center gap-4 ml-auto">
-        <!-- Admin Studio Trigger Button -->
-        <button
-          type="button"
-          onclick="openAdminStudio('overview')"
-          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-semibold transition-colors cursor-pointer"
-          title="Open Admin Appearance Customizer & Activity Monitor"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-          <span>Admin Studio</span>
-        </button>
-
         <button type="button" onclick="openHelpModal()" class="inline-flex items-center gap-1.5 text-white/90 hover:text-white transition-colors cursor-pointer">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M4 14v-3a8 8 0 1 1 16 0v3"/>
@@ -223,7 +208,7 @@
           <input
             id="header-search-input"
             type="text"
-            placeholder="What are you looking for? Search 1,200,000+ items in Uganda..."
+            placeholder="What are you looking for? Search products across Uganda..."
             class="flex-1 px-3.5 text-[13px] text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none"
             aria-label="Search items in Uganda"
           />
@@ -260,7 +245,7 @@
           <span class="text-[11px] font-medium mt-0.5">Favorites</span>
         </button>
 
-        <!-- Cart / Saved with Red Notification Badge -->
+        <!-- Shopping cart (count appears only when items are added) -->
         <button
           type="button"
           onclick="openDrawer('cart')"
@@ -271,7 +256,7 @@
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
-            <span id="cart-badge-count" class="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">3</span>
+            <span id="cart-badge-count" class="hidden absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold items-center justify-center shadow-xs" aria-label="Cart item count">0</span>
           </div>
           <span class="text-[11px] font-medium mt-0.5">Cart / Saved</span>
         </button>
@@ -609,9 +594,9 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 class="font-extrabold text-sm sm:text-base tracking-tight">PROMO-HUB Admin Studio &amp; Monitor</h2>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase">Live Sync</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 border border-slate-400/30 text-[10px] font-bold uppercase">Local preview</span>
             </div>
-            <p class="text-[11px] text-blue-200">Control Brand Logo, Storefront Theme, Hero Banners, Listings &amp; Real-Time Activity</p>
+            <p class="text-[11px] text-blue-200">Preview controls only. Changes and activity are stored in this browser; shared accounts and live analytics are not connected.</p>
           </div>
         </div>
 
@@ -1030,13 +1015,8 @@
       }
     ];
 
-    const DEFAULT_ACTIVITY_LOGS = [
-      { id: 'log-1', time: 'Just now', actor: 'System Monitor', role: 'System', action: 'PROMO-HUB Uganda storefront & analytics engine initialized', type: 'system' },
-      { id: 'log-2', time: '4 mins ago', actor: 'Kampala Mobile Hub', role: 'Seller', action: 'Updated stock count for Samsung Galaxy S23 Ultra - 256GB', type: 'listing' },
-      { id: 'log-3', time: '12 mins ago', actor: 'Buyer (Entebbe)', role: 'Customer', action: 'Saved Solar Home Lighting Kit (300W, 3 Bulbs) to Cart', type: 'cart' },
-      { id: 'log-4', time: '28 mins ago', actor: 'Nakasero Auto Plaza', role: 'Dealer', action: 'Renewed Trusted Dealer badge on Toyota Harrier 2012', type: 'seller' },
-      { id: 'log-5', time: '1 hour ago', actor: 'Admin (Kampala HQ)', role: 'Admin', action: 'Activated Big Uganda Shopping Festival banner campaign', type: 'admin' }
-    ];
+    // No fabricated activity is shown. Only actions performed in this browser are logged.
+    const DEFAULT_ACTIVITY_LOGS = [];
 
     // =========================================================================
     // 4. STATE MANAGEMENT & PERSISTENCE
@@ -1067,7 +1047,7 @@
         const raw = localStorage.getItem(STORAGE_KEY_LOGS);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return parsed.filter((log) => !/^log-[1-5]$/.test(String(log.id || '')));
         }
       } catch (e) {}
       return [...DEFAULT_ACTIVITY_LOGS];
@@ -1077,8 +1057,8 @@
       config: loadSavedConfig(),
       products: loadSavedProducts(),
       logs: loadSavedLogs(),
-      favorites: ['prod-1'],
-      cart: ['prod-1', 'prod-2', 'prod-4'],
+      favorites: [],
+      cart: [],
       selectedCity: 'Kampala, UG',
       selectedCategory: 'all',
       badgeFilter: null,
@@ -1089,7 +1069,7 @@
       adminTab: 'overview',
       chartPeriod: '7d',
       adminListingSearch: '',
-      pageViews: 14820
+      pageViews: null
     };
 
     function persistConfig() {
@@ -1834,17 +1814,17 @@
         category,
         badgeText: 'NEW AD',
         badgeStyle: 'bg-[#143278] text-white',
-        sellerBadge: 'Verified Pro Seller',
+        sellerBadge: '',
         sellerName,
-        sellerVerified: true,
+        sellerVerified: false,
         deliveryNote: '',
         rating: 5,
         location,
         priceUGX,
         oldPriceUGX: null,
         extraTag: '',
-        isPromoted: true,
-        status: 'Active',
+        isPromoted: false,
+        status: 'Pending Review',
         image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80',
         fallback: 'https://placehold.co/400x300/143278/F59E0B?text=New+Advert',
         description
@@ -1854,7 +1834,7 @@
       persistProducts();
       renderPromotedProducts();
       closeModal();
-      showToast('Advert published to Promoted Listings!', 'success');
+      showToast('Advert saved in this browser and queued for review. It is not yet public to other visitors.', 'success');
       logActivity(sellerName, 'Seller', `Published new advert "${title}" (${formatUGX(priceUGX)}) in ${location}`, 'listing');
     }
 
@@ -1867,15 +1847,15 @@
         <form onsubmit="submitUserSignIn(event)" class="p-5 space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Full Name or Business Name</label>
-            <input id="signin-name" type="text" required value="Mukasa Traders UG" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="signin-name" type="text" autocomplete="name" placeholder="Your name or business name" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" disabled />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Email or Ugandan Phone (+256)</label>
-            <input id="signin-contact" type="text" required value="+256 772 410 890" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <input id="signin-contact" type="text" autocomplete="email" placeholder="Email or Ugandan phone (+256)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" disabled />
           </div>
-          <div class="flex items-center justify-between pt-2">
-            <button type="button" onclick="closeModal(); openAdminStudio('overview');" class="text-xs font-bold text-[#143278] hover:underline cursor-pointer">Open Admin Studio &rarr;</button>
-            <button type="submit" style="background-color: var(--navy-primary);" class="px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer">Continue</button>
+          <p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-[11px] leading-relaxed text-amber-900">Secure sign-in and account creation are not connected in this frontend preview. No account will be created and no credentials are collected.</p>
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="closeModal()" style="background-color: var(--navy-primary);" class="px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer">Close</button>
           </div>
         </form>
       `);
@@ -1900,7 +1880,7 @@
         </div>
         <div class="p-5 space-y-3 text-xs text-slate-600 leading-relaxed">
           <p><strong class="text-slate-900">Buyer Safety in Uganda:</strong> Inspect items on delivery or at verified shop premises in Kampala, Nakasero, Wandegeya, Entebbe, Jinja, Mbarara, or Gulu before completing payment.</p>
-          <p><strong class="text-slate-900">Admin Customization:</strong> Click <em>Admin Studio</em> in the top bar to customize the logo, colors, banners, and monitor live marketplace activity.</p>
+          <p><strong class="text-slate-900">Account &amp; seller support:</strong> Secure account access, administrator tools, and shared marketplace services are not connected in this frontend preview yet.</p>
           <div class="pt-2 text-right">
             <button type="button" onclick="closeModal()" style="background-color: var(--navy-primary);" class="px-4 py-2 rounded-lg text-white font-bold cursor-pointer">Close</button>
           </div>
@@ -2032,10 +2012,9 @@
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <span class="text-[11px] font-semibold text-slate-500 uppercase">Today's Views</span>
             <div class="mt-1.5 flex items-baseline justify-between">
-              <span class="text-2xl font-extrabold text-slate-900">${appState.pageViews.toLocaleString()}</span>
-              <span class="text-[11px] font-bold text-emerald-600">Live</span>
+              <span class="text-lg font-extrabold text-slate-500">Not connected</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">Kampala &amp; regional traffic</p>
+            <p class="text-[11px] text-slate-400 mt-1">Connect analytics to view real visitor counts</p>
           </div>
         </div>
 
@@ -2098,14 +2077,14 @@
           <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-col">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <h4 class="font-bold text-sm text-slate-900">Real-Time Activity Feed</h4>
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <h4 class="font-bold text-sm text-slate-900">Recent Activity on This Browser</h4>
               </div>
               <button type="button" onclick="clearAdminLogs()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear Log</button>
             </div>
 
             <div class="flex-1 max-h-[300px] overflow-y-auto admin-scroll divide-y divide-slate-100 pr-1">
-              ${appState.logs
+              ${appState.logs.length ? appState.logs
                 .map((log) => {
                   const badgeColor =
                     log.type === 'admin'
@@ -2140,16 +2119,7 @@
     }
 
     function simulateLiveTrafficPulse() {
-      appState.pageViews += Math.floor(Math.random() * 45) + 18;
-      const sampleEvents = [
-        { actor: 'Buyer (Mbarara)', role: 'Customer', action: 'Viewed HP EliteBook 840 G6 Core i7 (UGX 1,650,000)', type: 'search' },
-        { actor: 'Gulu Agro Supplies', role: 'Seller', action: 'Updated regional delivery availability for Northern Uganda', type: 'seller' },
-        { actor: 'Buyer (Nakasero)', role: 'Customer', action: 'Requested inspection slot for Toyota Harrier 2012', type: 'order' }
-      ];
-      const pick = sampleEvents[Math.floor(Math.random() * sampleEvents.length)];
-      logActivity(pick.actor, pick.role, pick.action, pick.type);
-      renderAdminTab('overview');
-      showToast('Live telemetry refreshed', 'admin');
+      showToast('Visitor analytics are unavailable until a real analytics service is connected.', 'info');
     }
 
     function clearAdminLogs() {
