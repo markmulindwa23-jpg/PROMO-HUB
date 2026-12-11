@@ -7,7 +7,7 @@ export const platformApi = {
     if (error) throw error;
     return data || [];
   },
-  async myListings() {\n    const { data, error } = await requireSupabase().from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").order("created_at", { ascending: false });\n    if (error) throw error;\n    return data || [];\n  },\n  async mySubscriptions() {
+  async myListings() {\n    const db = requireSupabase();\n    const { data: userData, error: userError } = await db.auth.getUser();\n    if (userError) throw userError;\n    if (!userData.user) return [];\n    const { data, error } = await db.from("listings").select("id,title,price_ugx,city,status,is_promoted,created_at").eq("seller_id", userData.user.id).order("created_at", { ascending: false });\n    if (error) throw error;\n    return data || [];\n  },\n  async mySubscriptions() {
     const { data, error } = await requireSupabase().from("seller_subscriptions")
       .select("*, seller_subscription_plans(name,price_ugx,duration_days)")
       .order("created_at", { ascending: false });
