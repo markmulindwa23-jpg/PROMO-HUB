@@ -89,7 +89,7 @@
       #header-search-input { min-width: 0; font-size: 12px; }
       #header-search-input::placeholder { font-size: 11px; }
       header button { touch-action: manipulation; }
-      #cart-badge-count, #fav-count-pill { line-height: 16px; }
+      #fav-count-pill { line-height: 16px; }
     }
 
     .product-card {
@@ -241,7 +241,7 @@
         </div>
       </form>
 
-      <!-- Header Right Actions: Favorites, Cart / Saved, Sign In / Register, Post an Ad -->
+      <!-- Header Right Actions: Favorites, Seller Centre, Sign In / Register, Post an Ad -->
       <div class="order-2 lg:order-3 flex items-center gap-3 sm:gap-4 shrink-0">
         <!-- Favorites -->
         <button
@@ -269,7 +269,6 @@
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
-            <span id="cart-badge-count" class="hidden absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold items-center justify-center shadow-xs" aria-label="Cart item count">0</span>
           </div>
           <span class="text-[11px] font-medium mt-0.5">Business Centre</span>
         </button>
@@ -389,8 +388,7 @@
               <span id="hero-headline-highlight" style="color: var(--amber-primary);">Up to 40% Off!</span>
             </h1>
             <p id="hero-subtitle-text" class="text-blue-100/95 text-[12.5px] sm:text-[13px] leading-relaxed mt-3 font-normal">
-              Trusted Ugandan Sellers &bull; Fast Delivery across<br class="hidden sm:inline" />
-              Kampala, Entebbe, Jinja, Mbarara &amp; Gulu
+              Discover local sellers across Uganda &bull; Contact sellers directly
             </p>
 
             <!-- Hero CTA Buttons -->
@@ -574,11 +572,11 @@
     </div>
   </footer>
 
-  <!-- SLIDE-OVER DRAWER FOR CART / SAVED & FAVORITES -->
+  <!-- SLIDE-OVER DRAWER FOR SAVED FAVORITES -->
   <div id="side-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/45 flex justify-end" onclick="closeDrawer()">
     <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-modal" onclick="event.stopPropagation()">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="drawer-title" class="font-bold text-base text-slate-900">Cart / Saved Items</h3>
+        <h3 id="drawer-title" class="font-bold text-base text-slate-900">Saved Favorites</h3>
         <button type="button" onclick="closeDrawer()" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
       </div>
       <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
@@ -740,7 +738,7 @@
       showRightPromoCards: true,
       heroHeadlineMain: 'BIG UGANDA SHOPPING FESTIVAL —',
       heroHeadlineHighlight: 'Up to 40% Off!',
-      heroSubtitle: 'Trusted Ugandan Sellers • Fast Delivery across Kampala, Entebbe, Jinja, Mbarara & Gulu',
+      heroSubtitle: 'Discover local sellers across Uganda • Contact sellers directly',
       heroPrimaryBtn: 'Browse Deals',
       heroSecondaryBtn: 'Post Free Advert',
       heroImg1: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
@@ -881,7 +879,7 @@
       {
         headlineMain: 'BIG UGANDA SHOPPING FESTIVAL —',
         headlineHighlight: 'Up to 40% Off!',
-        subtitle: 'Trusted Ugandan Sellers • Fast Delivery across Kampala, Entebbe, Jinja, Mbarara & Gulu',
+        subtitle: 'Discover local sellers across Uganda • Contact sellers directly',
         primaryBtn: 'Browse Deals',
         secondaryBtn: 'Post Free Advert'
       },
@@ -904,132 +902,7 @@
     // =========================================================================
     // 3. MARKETPLACE PRODUCTS & SELLERS DATA
     // =========================================================================
-    const INITIAL_PRODUCTS = [
-      {
-        id: 'prod-1',
-        title: 'Samsung Galaxy S23 Ultra - 256GB',
-        category: 'electronics',
-        badgeText: 'HOT',
-        badgeStyle: 'bg-[#F04E23] text-white',
-        sellerBadge: 'Verified Pro Seller',
-        sellerName: 'Kampala Mobile Hub',
-        sellerVerified: true,
-        deliveryNote: 'Free delivery Kampala',
-        rating: 5,
-        location: 'Kampala',
-        priceUGX: 3450000,
-        oldPriceUGX: 3450000,
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1678911820864-e2c567c655d7?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/143278?text=Samsung+S23+Ultra',
-        description: 'Brand new sealed Samsung Galaxy S23 Ultra 256GB Dual SIM with S-Pen and 1-year official warranty in Kampala.'
-      },
-      {
-        id: 'prod-2',
-        title: 'Solar Home Lighting Kit (300W, 3 Bulbs)',
-        category: 'electronics',
-        badgeText: 'VERIFIED',
-        badgeStyle: 'bg-[#10B981] text-white',
-        sellerBadge: '',
-        sellerName: 'Equatorial Solar UG',
-        sellerVerified: true,
-        deliveryNote: '',
-        rating: 5,
-        location: 'Kampala',
-        priceUGX: 480000,
-        oldPriceUGX: null,
-        extraTag: 'Free Delivery',
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/10B981?text=Solar+Lighting+Kit',
-        description: '300W Solar panel, portable lithium power box, 3 high-lumen LED bulbs, and multi-phone USB charging cable.'
-      },
-      {
-        id: 'prod-3',
-        title: 'Toyota Harrier 2012 (Kampala Registered)',
-        category: 'automotive',
-        badgeText: 'Trusted Dealer',
-        badgeStyle: 'bg-[#1D4ED8] text-white',
-        sellerBadge: '',
-        sellerName: 'Nakasero Auto Plaza',
-        sellerVerified: true,
-        deliveryNote: '',
-        rating: 5,
-        location: 'Nakasero',
-        priceUGX: 42000000,
-        oldPriceUGX: null,
-        extraTag: '',
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/1D4ED8?text=Toyota+Harrier+2012',
-        description: 'Clean UBJ/UBK series Toyota Harrier 2012, low mileage, neat interior, service history verified at Nakasero.'
-      },
-      {
-        id: 'prod-4',
-        title: "Men's African Print Casual Shirt",
-        category: 'fashion',
-        badgeText: 'Local Artisan',
-        badgeStyle: 'bg-[#B45309] text-white',
-        sellerBadge: '',
-        sellerName: 'Buganda Road Tailors',
-        sellerVerified: true,
-        deliveryNote: '',
-        rating: 5,
-        location: 'Kampala',
-        priceUGX: 45000,
-        oldPriceUGX: 45000,
-        extraTag: '',
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/B45309?text=African+Print+Shirt',
-        description: '100% breathable cotton Kitenge casual button-down shirt crafted by local Ugandan tailors. Sizes M, L, XL, XXL.'
-      },
-      {
-        id: 'prod-5',
-        title: 'Modern 3-Seater Living Room Sofa Set',
-        category: 'home',
-        badgeText: 'Top Quality',
-        badgeStyle: 'bg-[#64748B] text-white',
-        sellerBadge: '',
-        sellerName: 'Wandegeya Woodworks',
-        sellerVerified: false,
-        deliveryNote: '',
-        rating: 5,        location: 'Wandegeya',
-        priceUGX: 1250000,
-        oldPriceUGX: 1250000,
-        extraTag: '',
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/475569?text=Modern+Sofa+Set',
-        description: 'Solid Ugandan Mvule hardwood frame with high-density cushions and soft grey woven fabric.'
-      },
-      {
-        id: 'prod-6',
-        title: 'HP EliteBook 840 G6 Core i7',
-        category: 'electronics',
-        badgeText: 'Warranty Included',
-        badgeStyle: 'bg-[#15803D] text-white',
-        sellerBadge: '',
-        sellerName: 'Jinja Tech Solutions',
-        sellerVerified: true,
-        deliveryNote: '',
-        rating: 5,
-        location: 'Jinja',
-        priceUGX: 1650000,
-        oldPriceUGX: 1650000,
-        extraTag: '',
-        isPromoted: true,
-        status: 'Active',
-        image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80',
-        fallback: 'https://placehold.co/400x300/F8FAFC/15803D?text=HP+EliteBook+840+G6',
-        description: 'HP EliteBook 840 G6 Intel Core i7, 16GB RAM, 512GB NVMe SSD, backlit keyboard, 6-month shop warranty.'
-      }
-    ];
+    const INITIAL_PRODUCTS = []; // Public catalogue is populated only from approved Supabase listings.
 
     // No fabricated activity is shown. Only actions performed in this browser are logged.
     const DEFAULT_ACTIVITY_LOGS = [];
@@ -1049,14 +922,8 @@
     }
 
     function loadSavedProducts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_LISTINGS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+      // Never publish stale browser/demo listings. The public catalogue is loaded from Supabase.
+      return [];
     }
 
     function loadSavedLogs() {
@@ -1075,7 +942,6 @@
       products: loadSavedProducts(),
       logs: loadSavedLogs(),
       favorites: [],
-      cart: [],
       selectedCity: 'Kampala, UG',
       selectedCategory: 'all',
       badgeFilter: null,
@@ -1096,9 +962,7 @@
     }
 
     function persistProducts() {
-      try {
-        localStorage.setItem(STORAGE_KEY_LISTINGS, JSON.stringify(appState.products));
-      } catch (e) {}
+      // Listing records belong in Supabase; browser storage is not the source of truth.
     }
 
     function logActivity(actor, role, action, type = 'user') {
@@ -1518,12 +1382,6 @@
     }
 
     function updateHeaderCounters() {
-      const cartBadge = document.getElementById('cart-badge-count');
-      if (cartBadge) {
-        cartBadge.textContent = String(appState.cart.length);
-        cartBadge.classList.toggle('hidden', appState.cart.length === 0);
-        cartBadge.classList.toggle('flex', appState.cart.length > 0);
-      }
       const favPill = document.getElementById('fav-count-pill');
       if (favPill) {
         if (appState.favorites.length > 0) {
@@ -1710,8 +1568,8 @@
       const footerEl = document.getElementById('drawer-footer');
       if (!backdrop || !titleEl || !bodyEl || !footerEl) return;
 
-      const ids = mode === 'favorites' ? appState.favorites : appState.cart;
-      titleEl.textContent = mode === 'favorites' ? `Saved Favorites (${ids.length})` : `Cart / Saved Items (${ids.length})`;
+      const ids = appState.favorites;
+      titleEl.textContent = `Saved Favorites (${ids.length})`;
 
       if (ids.length === 0) {
         bodyEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-10">No items here yet. Browse Promoted Listings to add items.</p>`;
@@ -1743,11 +1601,7 @@
     }
 
     function removeFromDrawer(mode, index) {
-      if (mode === 'favorites') {
-        appState.favorites.splice(index, 1);
-      } else {
-        appState.cart.splice(index, 1);
-      }
+      appState.favorites.splice(index, 1);
       updateHeaderCounters();
       renderPromotedProducts();
       openDrawer(mode);
@@ -2052,7 +1906,7 @@
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h4 class="font-bold text-sm text-slate-900">Marketplace Analytics</h4>
-                <p class="text-[11px] text-slate-500">Charts will appear when real orders and traffic tracking are connected.</p>
+                <p class="text-[11px] text-slate-500">Marketplace engagement analytics will appear when real listing activity tracking is connected.</p>
               </div>
               <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
                 <button
@@ -2093,7 +1947,7 @@
                   const badgeColor =
                     log.type === 'admin'
                       ? 'bg-amber-100 text-amber-800'
-                      : log.type === 'order' || log.type === 'cart'
+                      : log.type === 'listing'
                       ? 'bg-emerald-100 text-emerald-800'
                       : log.type === 'listing'
                       ? 'bg-blue-100 text-blue-800'
@@ -2443,7 +2297,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Regional Delivery Strip</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Hero Subtitle</label>
               <textarea rows="2" oninput="updateAdminConfig('heroSubtitle', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">${escapeHTML(cfg.heroSubtitle)}</textarea>
             </div>
 
@@ -2749,7 +2603,7 @@
       });
     });
   window.PROMOHUB_FEATURES_CONTEXT = () => appState.products;
-  window.PROMORA_SET_LIVE_LISTINGS = (items) => { appState.products = items; renderPromotedProducts(); };
+  window.PROMORA_SET_LIVE_LISTINGS = (items) => { appState.products = Array.isArray(items) ? items : []; renderPromotedProducts(); updateHeaderCounters(); };
   window.PROMORA_SET_FAVORITES = (ids) => { appState.favorites = ids; updateHeaderCounters(); renderPromotedProducts(); };
   </script>
   <script src="./features.js"></script>

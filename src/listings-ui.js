@@ -109,7 +109,7 @@ async function refreshPublicListings() {
         sellerName: seller.business_name || "PROMORA Seller",
         sellerPhone: seller.phone || "",
         sellerVerified: seller.verification_status === "verified",
-        deliveryNote: row.delivery_note || "", rating: 0,
+        deliveryNote: "", rating: 0,
         location: [row.area,row.city].filter(Boolean).join(", "),
         priceUGX: Number(row.price_ugx), oldPriceUGX: row.old_price_ugx ? Number(row.old_price_ugx) : null,
         extraTag: "", isPromoted: !!row.is_promoted, status: "Active",
