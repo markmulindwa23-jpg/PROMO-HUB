@@ -153,8 +153,8 @@ async function storePanel() {
 }
 
 async function discoverPanel() {
-  const rows = await growthApi.getTrending(12);
-  return `<div class="pg-card"><b>Trending across PROMORA</b><p class="pg-muted">Ranked by listing views recorded on PROMORA. This is discovery only; buyers contact sellers directly.</p></div>
+  const rows = await growthApi.getTrending(12, discoverCity);
+  return `<div class="pg-card"><b>Trending across PROMORA</b><p class="pg-muted">Find popular listings by location. This is discovery only; buyers contact sellers directly.</p><label>Explore location</label><select id="pg-discover-city"><option ${discoverCity==="All Uganda"?"selected":""}>All Uganda</option><option ${discoverCity==="Kampala"?"selected":""}>Kampala</option><option ${discoverCity==="Entebbe"?"selected":""}>Entebbe</option><option ${discoverCity==="Jinja"?"selected":""}>Jinja</option><option ${discoverCity==="Mbarara"?"selected":""}>Mbarara</option><option ${discoverCity==="Gulu"?"selected":""}>Gulu</option></select></div>
   <div class="pg-grid">${rows.map(x=>`<div class="pg-card">${x.imageUrl?'<img src="'+esc(x.imageUrl)+'" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:7px;margin-bottom:8px">':''}<b>${esc(x.title)}</b><div style="font-weight:900;color:#142b52;margin:5px 0">${money(x.price_ugx)}</div><div class="pg-muted">${esc(x.city)} · ${Number(x.view_count||0)} views</div><div class="pg-muted">${esc(x.seller?.business_name||"PROMORA seller")}</div><button class="pg-btn secondary" data-pg-action="open-listing" data-id="${esc(x.id)}" style="margin-top:8px">View listing</button></div>`).join("")||'<div class="pg-card pg-muted">No live listings are available yet.</div>'}</div>`;
 }
 
