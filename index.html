@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROMORA — Discover • Shop • Sell • Advertise</title>
-  <meta name="description" content="Discover products, shop deals, sell online and advertise your brand with PROMORA." />
+  <title>PROMORA — Discover • Compare • Connect • Advertise</title>
+  <meta name="description" content="Discover products and local businesses across Uganda, compare offers, contact sellers directly and advertise with PROMORA." />
   <meta name="theme-color" content="#142B52" />
   <link rel="icon" type="image/svg+xml" href="./assets/promora-logo.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -89,7 +89,7 @@
       #header-search-input { min-width: 0; font-size: 12px; }
       #header-search-input::placeholder { font-size: 11px; }
       header button { touch-action: manipulation; }
-      #cart-badge-count, #fav-count-pill { line-height: 16px; }
+      #fav-count-pill { line-height: 16px; }
     }
 
     .product-card {
@@ -198,7 +198,7 @@
         </div>
         <div class="flex flex-col leading-none">
           <span id="brand-title-text" style="color: var(--navy-primary);" class="font-extrabold text-[22px] tracking-tight">PROMORA</span>
-          <span id="brand-tagline-text" class="text-[10.5px] font-medium text-slate-500 mt-0.5">Discover • Shop • Sell • Advertise</span>
+          <span id="brand-tagline-text" class="text-[10.5px] font-medium text-slate-500 mt-0.5">Discover • Compare • Connect • Advertise</span>
         </div>
       </a>
 
@@ -241,7 +241,7 @@
         </div>
       </form>
 
-      <!-- Header Right Actions: Favorites, Cart / Saved, Sign In / Register, Post an Ad -->
+      <!-- Header Right Actions: Favorites, Business Centre, Sign In / Register, Post an Ad -->
       <div class="order-2 lg:order-3 flex items-center gap-3 sm:gap-4 shrink-0">
         <!-- Favorites -->
         <button
@@ -258,7 +258,7 @@
           <span class="text-[11px] font-medium mt-0.5">Favorites</span>
         </button>
 
-        <!-- PROMORA does not process product checkout. -->
+        <!-- Business Centre is for seller subscriptions and advertising only. -->
         <button
           type="button"
           onclick="window.openPromoraBusinessCentre?.()"
@@ -269,7 +269,6 @@
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
-            <span id="cart-badge-count" class="hidden absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold items-center justify-center shadow-xs" aria-label="Cart item count">0</span>
           </div>
           <span class="text-[11px] font-medium mt-0.5">Business Centre</span>
         </button>
@@ -574,11 +573,11 @@
     </div>
   </footer>
 
-  <!-- SLIDE-OVER DRAWER FOR CART / SAVED & FAVORITES -->
+  <!-- SLIDE-OVER DRAWER FOR SAVED FAVORITES -->
   <div id="side-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/45 flex justify-end" onclick="closeDrawer()">
     <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-modal" onclick="event.stopPropagation()">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="drawer-title" class="font-bold text-base text-slate-900">Cart / Saved Items</h3>
+        <h3 id="drawer-title" class="font-bold text-base text-slate-900">Saved Favorites</h3>
         <button type="button" onclick="closeDrawer()" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
       </div>
       <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
@@ -1075,7 +1074,6 @@
       products: loadSavedProducts(),
       logs: loadSavedLogs(),
       favorites: [],
-      cart: [],
       selectedCity: 'Kampala, UG',
       selectedCategory: 'all',
       badgeFilter: null,
@@ -1518,20 +1516,10 @@
     }
 
     function updateHeaderCounters() {
-      const cartBadge = document.getElementById('cart-badge-count');
-      if (cartBadge) {
-        cartBadge.textContent = String(appState.cart.length);
-        cartBadge.classList.toggle('hidden', appState.cart.length === 0);
-        cartBadge.classList.toggle('flex', appState.cart.length > 0);
-      }
       const favPill = document.getElementById('fav-count-pill');
       if (favPill) {
-        if (appState.favorites.length > 0) {
-          favPill.textContent = String(appState.favorites.length);
-          favPill.classList.remove('hidden');
-        } else {
-          favPill.classList.add('hidden');
-        }
+        favPill.textContent = String(appState.favorites.length);
+        favPill.classList.toggle('hidden', appState.favorites.length === 0);
       }
     }
 
@@ -1710,47 +1698,38 @@
       const footerEl = document.getElementById('drawer-footer');
       if (!backdrop || !titleEl || !bodyEl || !footerEl) return;
 
-      const ids = mode === 'favorites' ? appState.favorites : appState.cart;
-      titleEl.textContent = mode === 'favorites' ? `Saved Favorites (${ids.length})` : `Cart / Saved Items (${ids.length})`;
-
-      if (ids.length === 0) {
-        bodyEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-10">No items here yet. Browse Promoted Listings to add items.</p>`;
-        footerEl.innerHTML = `<button type="button" onclick="closeDrawer()" style="background-color: var(--navy-primary);" class="w-full py-2.5 rounded-lg text-white text-xs font-bold cursor-pointer">Continue Shopping</button>`;
+      const ids = appState.favorites;
+      titleEl.textContent = `Saved Favorites (${ids.length})`;
+      if (!ids.length) {
+        bodyEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-10">You have not saved any listings yet. Use the heart icon on a listing to keep it here.</p>';
       } else {
-        let totalUGX = 0;
-        bodyEl.innerHTML = ids
-          .map((id, idx) => {
-            const item = appState.products.find((p) => p.id === id);
-            if (!item) return '';
-            totalUGX += item.priceUGX;
-            return `
-              <div class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 bg-white">
-                <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" class="w-14 h-14 rounded object-cover bg-slate-100" onerror="this.src='${escapeHTML(item.fallback)}'" />
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(item.title)}</p>
-                  <p class="text-xs font-extrabold text-[#143278] mt-0.5">${formatUGX(item.priceUGX)}</p>
-                  <p class="text-[11px] text-slate-400">${escapeHTML(item.location)}</p>
-                </div>
-                <button type="button" onclick="removeFromDrawer('${mode}', ${idx})" class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 cursor-pointer">&times;</button>
-              </div>`;
-          })
-          .join('');
-
-        footerEl.innerHTML = `<button type="button" onclick="closeDrawer()" style="background-color: var(--navy-primary);" class="w-full py-2.5 rounded-lg text-white text-xs font-bold cursor-pointer">Done</button>`;
+        bodyEl.innerHTML = ids.map((id, index) => {
+          const item = appState.products.find((product) => product.id === id);
+          if (!item) return '';
+          return `
+            <div class="flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 bg-white">
+              <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" class="w-14 h-14 rounded object-cover bg-slate-100" onerror="this.src='${escapeHTML(item.fallback)}'" />
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(item.title)}</p>
+                <p class="text-xs font-extrabold text-[#143278] mt-0.5">${formatUGX(item.priceUGX)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHTML(item.location)}</p>
+                <button type="button" onclick="openProductDetailModal('${escapeHTML(item.id)}'); closeDrawer();" class="text-[11px] font-bold text-[#143278] underline mt-1">View listing and contact seller</button>
+              </div>
+              <button type="button" onclick="removeFromDrawer('favorites', ${index})" aria-label="Remove from favorites" class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 cursor-pointer">&times;</button>
+            </div>`;
+        }).join('');
       }
-
+      footerEl.innerHTML = '<button type="button" onclick="closeDrawer()" style="background-color: var(--navy-primary);" class="w-full py-2.5 rounded-lg text-white text-xs font-bold cursor-pointer">Continue discovering</button>';
       backdrop.classList.remove('hidden');
     }
 
     function removeFromDrawer(mode, index) {
-      if (mode === 'favorites') {
-        appState.favorites.splice(index, 1);
-      } else {
-        appState.cart.splice(index, 1);
-      }
+      if (mode !== 'favorites') return;
+      appState.favorites.splice(index, 1);
       updateHeaderCounters();
       renderPromotedProducts();
-      openDrawer(mode);
+      openDrawer('favorites');
+      window.PROMORA_TOGGLE_FAVORITE?.(appState.favorites[index], false);
     }
 
     function closeDrawer() {
