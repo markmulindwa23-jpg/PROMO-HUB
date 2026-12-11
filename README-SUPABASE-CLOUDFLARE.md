@@ -26,7 +26,8 @@ on conflict do nothing;
 Apply migrations in order in Supabase SQL Editor:
 1. `supabase/migrations/202612110001_initial_marketplace.sql`
 2. `supabase/migrations/202612110002_promora_revenue_model.sql`
-3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`\n4. `supabase/migrations/202612110004_promora_growth_features.sql`
+3. `supabase/migrations/202612110003_flutterwave_server_verification.sql`
+4. `supabase/migrations/202612110004_promora_growth_features.sql`
 
 The second migration:
 - Adds seller subscription plans and subscription history.
@@ -52,7 +53,7 @@ The existing packages are:
 A seller requests a package for an approved listing. The request remains pending until the administrator verifies the external payment and marks it successful in Business Centre.
 
 ## Payments
-Flutterwave hosted checkout is integrated for seller subscriptions and advertising packages only. Checkout is created by Cloudflare Pages Functions, and the server verifies the Flutterwave transaction status, unique reference, exact UGX amount and currency before the existing database RPC activates the subscription or promotion. The browser redirect is not trusted as proof of payment.
+Flutterwave hosted checkout code is prepared for seller subscriptions and advertising packages only. Do not enable live checkout until the merchant account is approved and the encrypted Cloudflare secrets are configured. Checkout is created by Cloudflare Pages Functions, and the server verifies the Flutterwave transaction status, unique reference, exact UGX amount and currency before the existing database RPC activates the subscription or promotion. The browser redirect is not trusted as proof of payment.
 
 ### Flutterwave deployment
 1. Apply migration `202612110003_flutterwave_server_verification.sql` in Supabase SQL Editor after the first two migrations. It prevents administrators from manually marking Flutterwave records as paid; only the trusted server role can verify them.
@@ -78,8 +79,8 @@ Connect the GitHub repository to Cloudflare Pages:
 - Framework preset: None.
 - Build command: leave blank.
 - Build output directory: `/` (repository root).
-- Preview branch: `supabase-cloudflare-foundation`.
-Keep `main` as production until the preview is tested.
+- Preview branch: `promora-platform-upgrade`.
+Keep the existing production branch `supabase-cloudflare-foundation` untouched until the preview is tested and explicitly approved for release.
 
 ## Pre-launch checklist
 - Apply migrations 0001 through 0004 in Supabase, in order.
@@ -87,6 +88,11 @@ Keep `main` as production until the preview is tested.
 - Register an admin account and assign the admin role with SQL.
 - Add seller subscription plans.
 - Test registration, advert submission, image upload, approval, subscription request and payment verification.
-- Select and integrate a payment provider for automated platform payments.
-- Verify all catalogue cards load live active listings rather than demo data.\n- Test storefront privacy, seller analytics, inventory updates, follows, price-drop notifications and listing reports.
+- Complete Flutterwave merchant onboarding and configure encrypted Cloudflare secrets before enabling automated platform payments.
+- Verify all catalogue cards load live active listings rather than demo data.
+- Test storefront privacy, seller analytics, inventory updates, follows, price-drop notifications and listing reports.
 - Test desktop and mobile layouts before merging to production.
+
+
+## Release safety
+The upgrade branch is a preview only. Do not run database migrations against production or change the Cloudflare production branch until the preview has passed the test plan and the owner explicitly approves release. The Supabase publishable key in `src/config.js` is public by design; never add service-role or payment secrets to GitHub. Rotate any secret previously exposed outside the secure dashboard.
