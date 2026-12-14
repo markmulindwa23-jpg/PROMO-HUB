@@ -16,8 +16,15 @@ export async function onRequest({request:req,env}){
   const start=async uid=>{const t=rand();await q("INSERT INTO sessions VALUES(?,?,?)",t,uid,now+2592e6).run();return J({ok:true},200,cookie(t,2592000))};
   const admin=me?.role==="admin";
 
-  if(path.startsWith("media/")){const o=await env.MEDIA.get(path.slice(6));if(!o)return J({error:"Not found"},404);
-    return new Response(o.body,{headers:{"content-type":o.httpMetadata.contentType,"x-content-type-options":"nosniff","cache-control":"public,max-age=86400"}})}
+  if(path.startsWith("media/")){
+    const o=await env.MEDIA.getWithMetadata(path.slice(6),{type:"arrayBuffer"});if(!o.value)return J({error:"Not found"},404);
+    const size=o.value.byteLength,h={"content-type":o.metadata?.type||"application/octet-stream","x-content-type-options":"nosniff","cache-control":"public,max-age=86400","accept-ranges":"bytes"};
+    // iPhones request videos in parts
+    const m=(req.headers.get("range")||"").match(/^bytes=(\d+)-(\d*)$/);
+    if(m){const s=+m[1],e=Math.min(m[2]?+m[2]:size-1,size-1);
+      if(s>e)return new Response(null,{status:416,headers:{"content-range":`bytes */${size}`}});
+      return new Response(o.value.slice(s,e+1),{status:206,headers:{...h,"content-range":`bytes ${s}-${e}/${size}`}})}
+    return new Response(o.value,{headers:h})}
   if(path==="me")return J({me});
   if(path==="ads"&&!post){const p=url.searchParams,w=["a.status='live'","a.expires>?"],v=[now];
     if(p.get("q")){w.push("(a.title LIKE ? OR a.description LIKE ?)");v.push(`%${p.get("q")}%`,`%${p.get("q")}%`)}
@@ -45,7 +52,7 @@ export async function onRequest({request:req,env}){
     if(!s("title")||!s("description")||!s("category")||!s("district")||!(price>=0))return J({error:"Fill in every field"},400);
     let key="";
     if(file&&file.size){const max=TYPES[file.type];if(!max||file.size>max*1048576)return J({error:"Use a JPG, PNG or WebP up to 5 MB, or an MP4 up to 20 MB"},400);
-      key=rand()+(file.type==="video/mp4"?".mp4":".img");await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}})}
+      key=rand()+(file.type==="video/mp4"?".mp4":".img");await env.MEDIA.put(key,await file.arrayBuffer(),{metadata:{type:file.type}})}
     await q("INSERT INTO ads(uid,title,description,category,district,price,media,created,expires) VALUES(?,?,?,?,?,?,?,?,?)",me.id,s("title").slice(0,100),s("description").slice(0,2000),s("category"),s("district"),price,key,now,now+2592e6).run();
     return J({ok:true})}
   if(path==="action"){const ad=await q("SELECT * FROM ads WHERE id=?",+s("id")).first(),a=s("action");
